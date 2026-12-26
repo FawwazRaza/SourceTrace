@@ -26,17 +26,23 @@
       <label for="text">Report or links</label>
       <label class="import">Import file <input type="file" id="file" accept=".md,.txt,.markdown"></label>
     </div>
-    <textarea id="text" name="text" maxlength="200000" placeholder="Paste a Markdown report, a list of URLs, or paper DOIs…" required></textarea>
+    <textarea id="text" name="text" maxlength="200000" placeholder="Paste a Markdown report, a list of URLs, or paper DOIs…"></textarea>
+    <div class="attachments">
+      <label class="import">Attach PDF sources<input type="file" name="pdf" form="selection" id="pdf" accept=".pdf" multiple></label>
+      <small id="pdfnames">Up to 3 local text PDFs · 10 MB and 100 pages each</small>
+    </div>
     <div class="row">
       <button class="link" id="example" type="button">Try real research links</button>
       <button>Review links <span>→</span></button>
     </div>
   </form>
-  <form action="/report" method="post" id="selection" hidden>
+  <form action="/report" method="post" id="selection" enctype="multipart/form-data" hidden>
     <input type="hidden" name="text" id="original">
     <div class="row"><strong id="count"></strong><button class="link" type="button" id="back">Edit input</button></div>
     <p>Only selected public URLs and their redirects will be requested. Exclude private or signed links.</p>
+    <div id="local"></div>
     <div id="choices"></div>
+    <label class="language"><input type="checkbox" name="normalize"> Ignore Arabic and Urdu vowel marks and elongation (experimental)</label>
     <div class="row"><small id="total"></small><button id="submit">Trace sources <span>→</span></button></div>
   </form>
   <p id="message" role="alert" hidden></p>

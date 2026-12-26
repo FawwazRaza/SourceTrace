@@ -23,8 +23,13 @@
     <div class="source" data-ids='{{ page.ids|tojson }}' id="source-{{ page.number }}">
       <button class="number" data-id="{{ page.number }}">{{ page.number }}</button>
       <div>
+        {% if page.url %}
         <a href="{{ page.url }}" target="_blank" rel="noreferrer">{{ page.title }}</a>
         <small>{{ page.url }}</small>
+        {% else %}
+        <a target="_blank" rel="noreferrer" data-file="{{ page.file }}" data-page="1">{{ page.title }}</a>
+        <small>Local PDF{% if page.blank %} · No text on pages {{ page.blank|join(", ") }}{% endif %}</small>
+        {% endif %}
         {% if page.ids %}<small>{{ page.ids|join(" · ") }}</small>{% endif %}
         {% for field in ["published", "updated"] %}
           {% set record = page.dates.get(field) %}
@@ -46,13 +51,16 @@
 <article class="panel" data-forward="{{ pair.a in pair.arrows }}" data-reverse="{{ pair.b in pair.arrows }}" data-a="{{ pair.a }}" data-b="{{ pair.b }}">
   <strong>{{ pair.a }} &amp; {{ pair.b }} &nbsp; · &nbsp; {{ pair.kind }}</strong>
   {% for detail in pair.details %}<p>{{ detail }}</p>{% endfor %}
+  {% for location in pair.locations %}
+    <a target="_blank" rel="noreferrer" data-file="{{ location.file }}" data-page="{{ location.page }}">Source {{ location.source }} · page {{ location.page }}</a>
+  {% endfor %}
   {% if pair.excerpt %}<blockquote>… {{ pair.excerpt }} …</blockquote>{% endif %}
 </article>
 {% endfor %}
 <p class="note">Arrows point to cited sources. Dates are page metadata and may be incomplete. Select a source number to filter connections. Matching text can come from a shared abstract or boilerplate. A link alone does not establish who wrote a passage first. No match does not establish independence.</p>
 <details>
   <summary>How the comparison works</summary>
-  <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. It checks the first 12,000 words of readable text for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>
+  <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. Local PDF files stay on your device and are excluded from HTML downloads. {% if normalize %}Arabic vowel marks and elongation are ignored.{% endif %} It checks the first 12,000 words of web text or up to 12,000 distinct sequences per PDF for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>
 </details>
 <script>{% include "claims.js" %}
 {% include "graph.js" %}</script>

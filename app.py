@@ -1,3 +1,4 @@
+from documents import read_pdf
 from flask import Flask, abort, render_template, request
 
 from analysis import analyze
@@ -5,7 +6,7 @@ from sources import clean_url
 from claims import extract_links, selected_claims
 
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=1_000_000, MAX_FORM_MEMORY_SIZE=900_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
+app.config.update(MAX_CONTENT_LENGTH=32_000_000, MAX_FORM_MEMORY_SIZE=900_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
 LIMIT = 20
 
 
@@ -34,7 +35,7 @@ def review():
     if len(text) > 200000:
         return {"error": "Please use a report under 200,000 characters."}, 400
     links = extract_links(text)
-    if not links:
+    if not links and request.form.get("local") != "yes":
         return {"error": "No web links found. Include an http or https URL, or a DOI."}, 400
     return {"links": links, "limit": LIMIT}
 
@@ -45,10 +46,15 @@ def report():
         urls = list(dict.fromkeys(clean_url(url) for url in request.form.getlist("url")))
     except ValueError:
         abort(400)
-    if not 2 <= len(urls) <= LIMIT:
+    files = [file for file in request.files.getlist("pdf") if file.filename]
+    if not 2 <= len(urls) + len(files) <= LIMIT or len(files) > 3:
         abort(400)
+    documents = [read_pdf(file.filename, file.read()) for file in files]
+    for index, document in enumerate(documents):
+        document["file"] = index
+    normalize = "normalize" in request.form
     claims = selected_claims(request.form.get("text", ""), urls)
-    return render_template("report.html", claims=claims, **analyze(urls))
+    return render_template("report.html", claims=claims, normalize=normalize, **analyze(urls, documents, normalize))
 
 
 if __name__ == "__main__":
