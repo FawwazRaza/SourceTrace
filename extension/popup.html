@@ -10,15 +10,18 @@
     label { display: flex; gap: 8px; padding: 8px 0; border-top: 1px solid #ddd; overflow-wrap: anywhere }
     input { accent-color: #087062 }
     button { background: #087062; color: white; width: 100%; padding: 12px; border: 0; border-radius: 6px; cursor: pointer }
+    #toggle { background: none; color: #087062; width: auto; padding: 6px; float: right }
+    #links { clear: both }
     button:disabled { opacity: .5 }
   </style>
 </head>
 <body>
   <h1>SourceTrace</h1>
+  <button id="toggle" hidden>Select all</button>
   <p id="status" role="status">Looking for links in your selection or the current page…</p>
   <div id="links"></div>
   <p>Start the local app on port 5178 first. You can review links there before fetching them.</p>
-  <button disabled>Open SourceTrace</button>
+  <button id="open" disabled>Open SourceTrace</button>
   <script src="popup.js"></script>
 </body>
 </html>

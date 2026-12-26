@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SourceTrace",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Review web citations in your local SourceTrace workspace.",
   "permissions": ["activeTab", "scripting"],
   "action": {
