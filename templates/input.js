@@ -50,6 +50,7 @@ entry.onsubmit = async event => {
     const data = await response.json()
     if (!response.ok) return warn(data.error)
     if (data.links.length < 2) return warn("Add another distinct link to compare sources.")
+    document.querySelector("#original").value = text.value
     limit = data.limit
     choices.replaceChildren()
     for (const link of data.links) {

@@ -1,0 +1,21 @@
+{% if claims %}
+<section class="panel review">
+  <div class="row">
+    <label for="claim">Review by claim</label>
+    <div class="row">
+      <label class="import">Load notes<input type="file" id="load" accept=".json"></label>
+      <button id="notes">Save notes</button>
+    </div>
+  </div>
+  <select id="claim">
+    <option value="">All sources</option>
+    {% for claim in claims %}
+    <option value="{{ loop.index0 }}">{{ loop.index }} · {{ claim.section }} · {{ claim.text[:90] }}</option>
+    {% endfor %}
+  </select>
+  <div id="statement" dir="auto"></div>
+  <div id="decisions"></div>
+  <small id="feedback" role="status">Labels are local to each claim. Save notes before closing this page.</small>
+</section>
+<script type="application/json" id="claims">{{ claims|tojson }}</script>
+{% endif %}
