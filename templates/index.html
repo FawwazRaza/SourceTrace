@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero row">
+  <div>
+    <div class="eyebrow">Citation review</div>
+    <h1>Follow the <em>evidence.</em></h1>
+    <p>Find shared passages, links between sources, and multiple citations of the same work.</p>
+  </div>
+  <svg class="network" aria-hidden="true" width="296" height="142" viewBox="0 0 296 142">
+    <g stroke="#158475" fill="none" stroke-width="1.6">
+      <path d="M38 24 C112 24 90 81 150 81 S210 24 257 24 M38 81 H150 C208 81 195 119 263 119 M38 120 Q111 120 150 81"/>
+      <path stroke-dasharray="4 4" d="M38 24 Q170 0 263 119"/>
+      <g fill="#fbfbf8">
+        <circle cx="38" cy="24" r="8"/><circle cx="38" cy="81" r="8"/><circle cx="38" cy="120" r="8"/>
+        <circle cx="257" cy="24" r="8"/><circle cx="263" cy="119" r="8"/>
+      </g>
+      <circle cx="150" cy="81" r="23" stroke-opacity=".3"/>
+      <circle cx="150" cy="81" r="14" fill="#087666"/>
+      <circle cx="150" cy="81" r="4" fill="white"/>
+    </g>
+  </svg>
+</section>
+<section class="panel">
+  <form id="entry">
+    <div class="row">
+      <label for="text">Report or links</label>
+      <label class="import">Import file <input type="file" id="file" accept=".md,.txt,.markdown"></label>
+    </div>
+    <textarea id="text" name="text" maxlength="200000" placeholder="Paste a Markdown report, a list of URLs, or paper DOIs…" required></textarea>
+    <div class="row">
+      <button class="link" id="example" type="button">Try real research links</button>
+      <button>Review links <span>→</span></button>
+    </div>
+  </form>
+  <form action="/report" method="post" id="selection" hidden>
+    <div class="row"><strong id="count"></strong><button class="link" type="button" id="back">Edit input</button></div>
+    <p>Only selected public URLs and their redirects will be requested. Exclude private or signed links.</p>
+    <div id="choices"></div>
+    <div class="row"><small id="total"></small><button id="submit">Trace sources <span>→</span></button></div>
+  </form>
+  <p id="message" role="alert" hidden></p>
+</section>
+<div class="row note"><small>Markdown or plain text · 2–20 sources per review</small><small>Reports stay on this device</small></div>
+<script>{% include "input.js" %}</script>
+{% endblock %}

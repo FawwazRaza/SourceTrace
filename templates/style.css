@@ -1,0 +1,71 @@
+:root {
+  --ink: #162f2c;
+  --muted: #536660;
+  --green: #087062;
+  --line: #d7dfda;
+  --paper: #f8f9f5;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; font: 16px/1.55 "Segoe UI", sans-serif; background: var(--paper); color: var(--ink) }
+.wrap { width: min(940px, 91%); margin: auto }
+main { padding-bottom: 72px }
+header { background: white; border-bottom: 1px solid var(--line); padding: 20px 0 }
+.row, .brand, .source { display: flex; align-items: center; gap: 16px }
+.row { justify-content: space-between }
+.brand { font: bold 26px Georgia, serif; letter-spacing: -1px; gap: 8px; color: var(--ink) }
+.brand svg, em, a, .eyebrow, .import, .link { color: var(--green) }
+.status, small { font-size: 14px; color: var(--muted) }
+.status:before { content: ""; display: inline-block; border-radius: 50%; background: #149b71; width: 8px; height: 8px; margin-right: 9px }
+a { text-decoration: none; font-weight: 600 }
+a:hover, .import:hover, .link:hover { text-decoration: underline }
+.brand:hover { text-decoration: none }
+.hero { margin: 72px 0 38px }
+.eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 2px }
+h1, h2 { font: 56px/1.1 Georgia, serif; letter-spacing: -2px; margin: 12px 0 }
+h2 { font-size: 32px; letter-spacing: -1px; margin: 32px 0 20px }
+p { color: var(--muted); margin: 8px 0 }
+.hero p { max-width: 530px; font-size: 18px }
+.network { background: radial-gradient(#d7dfda 1px, transparent 1px) 0 0 / 14px 14px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px #25382c06 }
+label { font-weight: 600 }
+button, .import { cursor: pointer; font: 600 15px "Segoe UI", sans-serif; border: none }
+button { border-radius: 8px; background: var(--green); color: white; padding: 14px 22px }
+button span { margin-left: 14px }
+button:hover, .number[aria-pressed=true] { background: var(--ink) }
+button:disabled { opacity: .6; cursor: default }
+.link, .link:hover { background: transparent; padding: 8px 0 }
+.import { position: relative; border: 1px solid var(--line); padding: 7px 14px; border-radius: 7px }
+.import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100% }
+.import:focus-within { outline: 2px solid var(--green) }
+textarea { display: block; width: 100%; min-height: 210px; resize: vertical; font: inherit; color: inherit; padding: 18px; margin: 16px 0 23px; border-radius: 9px; background: #fbfcfa; border: 1px solid #c8d3cd }
+textarea:focus { outline: 2px solid var(--green); outline-offset: 2px }
+.note { margin-top: 18px; color: var(--muted); font-size: 15px }
+#message, .warning { color: #9f4516; margin-top: 12px }
+#choices, .sources { max-height: 400px; overflow-y: auto; margin: 20px 0 }
+#choices label, .source { display: flex; gap: 14px; padding: 14px 0; font-size: 15px; font-weight: 400; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; cursor: pointer }
+#choices input { accent-color: var(--green); width: 17px; flex-shrink: 0 }
+.summary { margin: 45px 0 26px }
+.overview { display: grid; grid-template-columns: 35% 1fr; gap: 30px; align-items: center }
+#graph { width: 100%; background: var(--paper); border-radius: 12px }
+#graph circle, #graph text { cursor: pointer }
+.sources { min-width: 0; margin: 0 }
+.source { cursor: auto }
+.source:last-child { border: none }
+.source small { display: block; font-size: 13px }
+.number { border-radius: 50%; width: 32px; height: 32px; flex-shrink: 0; padding: 0 }
+article.panel { padding: 20px 24px; margin-bottom: 12px; overflow-wrap: anywhere }
+blockquote { margin: 14px 0 0; border-left: 3px solid var(--green); padding-left: 14px; font: italic 18px/1.5 Georgia, serif }
+summary { cursor: pointer; color: var(--green); margin-top: 16px }
+@media (max-width: 750px) {
+  .network { display: none }
+  .hero { margin: 36px 0 24px }
+  h1 { font-size: 41px }
+  .overview { grid-template-columns: 1fr }
+  #graph { max-width: 260px; justify-self: center }
+  .panel { padding: 18px }
+  .row { flex-wrap: wrap; gap: 10px }
+  .brand { font-size: 22px }
+  button { padding: 12px 14px }
+  .note small { font-size: 12px }
+}

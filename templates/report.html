@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block actions %}
+<div class="row">
+  <a class="new" href="/">New review</a>
+  <button id="save">Save HTML</button>
+</div>
+{% endblock %}
+{% block content %}
+<section class="summary">
+  <div class="eyebrow">Citation review</div>
+  <h1>Source map</h1>
+  <p>{{ pages|length }} sources · {{ pairs|length }} connected pairs · {{ unread }} unavailable for text comparison</p>
+</section>
+<section class="panel overview">
+  <svg id="graph" viewBox="-155 -155 310 310" aria-label="Source connections"></svg>
+  <div class="sources">
+    {% for page in pages %}
+    <div class="source" id="source-{{ page.number }}">
+      <button class="number" data-id="{{ page.number }}">{{ page.number }}</button>
+      <div>
+        <a href="{{ page.url }}" target="_blank" rel="noreferrer">{{ page.title }}</a>
+        <small>{{ page.url }}</small>
+        {% if page.ids %}<small>{{ page.ids|join(" · ") }}</small>{% endif %}
+        {% if page.error %}<small class="warning">{{ page.error }}</small>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<div class="row">
+  <h2>Connections</h2>
+  <button class="link" id="reset">Show all</button>
+</div>
+<p id="empty" hidden>No connections detected for this selection.</p>
+{% for pair in pairs %}
+<article class="panel" data-a="{{ pair.a }}" data-b="{{ pair.b }}">
+  <strong>{{ pair.a }} &amp; {{ pair.b }} &nbsp; · &nbsp; {{ pair.kind }}</strong>
+  {% for detail in pair.details %}<p>{{ detail }}</p>{% endfor %}
+  {% if pair.excerpt %}<blockquote>… {{ pair.excerpt }} …</blockquote>{% endif %}
+</article>
+{% endfor %}
+<p class="note">Select a source number to filter connections. Matching text can come from a shared abstract or boilerplate. A link alone does not establish who wrote a passage first. No match does not establish independence.</p>
+<details>
+  <summary>How the comparison works</summary>
+  <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. It checks the first 12,000 words of readable text for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>
+</details>
+<script>{% include "graph.js" %}</script>
+{% endblock %}

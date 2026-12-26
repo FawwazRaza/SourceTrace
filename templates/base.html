@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SourceTrace · Source review</title>
+  <link rel="icon" href="data:,">
+  <style>{% include "style.css" %}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="/">
+        <svg width="38" height="34" viewBox="0 0 38 34" fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="14" cy="15" r="11"/><circle cx="24" cy="19" r="11"/>
+          <circle cx="19" cy="17" r="2" fill="currentColor"/>
+        </svg>
+        SourceTrace
+      </a>
+      {% block actions %}<span class="status">Local workspace</span>{% endblock %}
+    </div>
+  </header>
+  <main class="wrap">{% block content %}{% endblock %}</main>
+</body>
+</html>
