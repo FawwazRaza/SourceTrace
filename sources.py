@@ -93,6 +93,24 @@ def download(url):
     raise ValueError("Too many redirects")
 
 
+def page_dates(soup):
+    found = {}
+    fields = {
+        "published": ["article:published_time", "citation_publication_date", "citation_date",
+                      "datePublished", "dc.date", "dcterms.issued"],
+        "updated": ["article:modified_time", "dateModified", "dcterms.modified", "last-modified"]
+    }
+    for key, names in fields.items():
+        for name in names:
+            tag = soup.select_one(f'meta[property="{name}" i], meta[name="{name}" i], [itemprop="{name}" i]')
+            if tag:
+                raw = tag.get("content") or tag.get("datetime") or tag.get_text(strip=True)
+                if raw and len(raw) <= 50 and re.search(r"\d{4}", raw):
+                    found[key] = {"date": raw, "field": name}
+                    break
+    return found
+
+
 def parse_page(url, data):
     soup = BeautifulSoup(data, "html.parser")
     title = soup.title.get_text(" ", strip=True) if soup.title else ""
@@ -121,12 +139,12 @@ def parse_page(url, data):
     text = " ".join(p.get_text(" ", strip=True) for p in paragraphs)
     if len(text.split()) < 35:
         text = body.get_text(" ", strip=True)
-    return title, canonical, ids - {""}, links, text
+    return title, canonical, ids - {""}, links, text, page_dates(soup)
 
 
 def fetch(url):
     paper = paper_id(url)
-    page = {"url": url, "title": urlsplit(url).hostname, "ids": {paper} - {""},
+    page = {"dates": {}, "url": url, "title": urlsplit(url).hostname, "ids": {paper} - {""},
             "links": set(), "addresses": {url}, "text": "", "error": ""}
     target = url
     if paper.startswith("arXiv:"):
@@ -138,7 +156,7 @@ def fetch(url):
         if kind == "text/plain":
             page["text"] = data.decode(errors="replace")
         else:
-            title, canonical, ids, links, text = parse_page(final, data)
+            title, canonical, ids, links, text, page["dates"] = parse_page(final, data)
             page["title"] = title[:180] or page["title"]
             page["ids"].update(ids)
             page["addresses"].add(canonical)

@@ -12,16 +12,25 @@
   <p>{{ pages|length }} sources · {{ pairs|length }} connected pairs · {{ unread }} unavailable for text comparison</p>
 </section>
 {% include "claims.html" %}
+<details class="groups">
+  <summary>Group versions by paper identifier</summary>
+  <div id="groups"></div>
+</details>
 <section class="panel overview">
   <svg id="graph" viewBox="-155 -155 310 310" aria-label="Source connections"></svg>
   <div class="sources">
     {% for page in pages %}
-    <div class="source" id="source-{{ page.number }}">
+    <div class="source" data-ids='{{ page.ids|tojson }}' id="source-{{ page.number }}">
       <button class="number" data-id="{{ page.number }}">{{ page.number }}</button>
       <div>
         <a href="{{ page.url }}" target="_blank" rel="noreferrer">{{ page.title }}</a>
         <small>{{ page.url }}</small>
         {% if page.ids %}<small>{{ page.ids|join(" · ") }}</small>{% endif %}
+        {% for field in ["published", "updated"] %}
+          {% set record = page.dates.get(field) %}
+          {% if record %}<small>{{ field|capitalize }} {{ record.date }} · {{ record.field }}</small>
+          {% elif field == "published" %}<small>Publication date unknown</small>{% endif %}
+        {% endfor %}
         {% if page.error %}<small class="warning">{{ page.error }}</small>{% endif %}
       </div>
     </div>
@@ -34,13 +43,13 @@
 </div>
 <p id="empty" hidden>No connections detected for this selection.</p>
 {% for pair in pairs %}
-<article class="panel" data-a="{{ pair.a }}" data-b="{{ pair.b }}">
+<article class="panel" data-forward="{{ pair.a in pair.arrows }}" data-reverse="{{ pair.b in pair.arrows }}" data-a="{{ pair.a }}" data-b="{{ pair.b }}">
   <strong>{{ pair.a }} &amp; {{ pair.b }} &nbsp; · &nbsp; {{ pair.kind }}</strong>
   {% for detail in pair.details %}<p>{{ detail }}</p>{% endfor %}
   {% if pair.excerpt %}<blockquote>… {{ pair.excerpt }} …</blockquote>{% endif %}
 </article>
 {% endfor %}
-<p class="note">Select a source number to filter connections. Matching text can come from a shared abstract or boilerplate. A link alone does not establish who wrote a passage first. No match does not establish independence.</p>
+<p class="note">Arrows point to cited sources. Dates are page metadata and may be incomplete. Select a source number to filter connections. Matching text can come from a shared abstract or boilerplate. A link alone does not establish who wrote a passage first. No match does not establish independence.</p>
 <details>
   <summary>How the comparison works</summary>
   <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. It checks the first 12,000 words of readable text for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>

@@ -15,6 +15,7 @@ def compare(a, b):
     common = sorted(a["addresses"] & b["addresses"])
     shared = sorted((a["references"] & b["references"]) - a["ids"] - b["ids"])
     details = []
+    arrows = []
     if ids:
         details.append("Shared identifier: " + ", ".join(ids))
     if common:
@@ -26,6 +27,7 @@ def compare(a, b):
             linked = source["links"] & target["addresses"]
             papers = source["references"] & target["ids"]
             if linked or papers:
+                arrows.append(source["number"])
                 details.append(f"Source {source['number']} links to {target['number']} via "
                                + sorted(papers or linked)[0])
     matches = a["phrases"].keys() & b["phrases"].keys()
@@ -47,7 +49,7 @@ def compare(a, b):
     else:
         kind = "Direct link"
     return {"a": a["number"], "b": b["number"], "kind": kind,
-            "details": details, "excerpt": excerpt}
+            "arrows": arrows, "details": details, "excerpt": excerpt}
 
 
 def analyze(urls):

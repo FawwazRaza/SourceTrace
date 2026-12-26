@@ -10,6 +10,36 @@ function shape(tag, attrs) {
   return element
 }
 
+const groups = new Map()
+for (const source of document.querySelectorAll(".source")) {
+  for (const id of JSON.parse(source.dataset.ids)) {
+    if (!groups.has(id)) groups.set(id, [])
+    groups.get(id).push(source)
+  }
+}
+const list = document.querySelector("#groups")
+list.replaceChildren()
+if (!groups.size) list.textContent = "No paper identifiers found."
+for (const [id, members] of groups) {
+  const group = document.createElement("div")
+  group.textContent = id
+  for (const source of members) {
+    const link = document.createElement("a")
+    link.href = "#" + source.id
+    link.textContent = source.querySelector(".number").textContent + " · " + source.querySelector("a").getAttribute("href")
+    group.append(link)
+  }
+  list.append(group)
+}
+
+function arrow(from, to, color) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x)
+  const x = to.x - 17 * Math.cos(angle)
+  const y = to.y - 17 * Math.sin(angle)
+  shape("path", {d: "M0 0 L-9 4 L-9 -4 Z", fill: color,
+    transform: "translate(" + x + " " + y + ") rotate(" + (angle * 180 / Math.PI) + ")"})
+}
+
 const points = sources.map((source, index) => {
   const angle = 2 * Math.PI * index / sources.length - Math.PI / 2
   return {x: 121 * Math.cos(angle), y: 121 * Math.sin(angle)}
@@ -23,8 +53,11 @@ function draw(id) {
     pair.hidden = id ? a !== id && b !== id : Boolean(selected.length && !selected.includes(a) && !selected.includes(b))
     const from = points[a - 1]
     const to = points[b - 1]
+    const color = pair.hidden ? "#ccd6d1" : "#128575"
+    if (pair.dataset.forward === "True") arrow(from, to, color)
+    if (pair.dataset.reverse === "True") arrow(to, from, color)
     shape("line", {x1: from.x, y1: from.y, x2: to.x, y2: to.y,
-      stroke: pair.hidden ? "#ccd6d1" : "#128575", "stroke-width": 2})
+      stroke: color, "stroke-width": 2})
   }
   sources.forEach((source, i) => {
     const number = source.dataset.id
@@ -35,7 +68,17 @@ function draw(id) {
     const circle = shape("circle", {cx: x, cy: y, r: 15, fill: active ? "#183732" : "#087666"})
     const label = shape("text", {x, y: y + 5, "text-anchor": "middle", fill: "white"})
     label.textContent = number
+    circle.setAttribute("tabindex", "0")
+    circle.setAttribute("role", "button")
+    circle.setAttribute("aria-label", "Filter source " + number)
     circle.onclick = label.onclick = source.onclick
+    circle.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault()
+        source.click()
+        graph.querySelectorAll("[role=button]")[i].focus()
+      }
+    }
   })
   reset.hidden = !id
   document.querySelector("#empty").hidden = pairs.some(pair => !pair.hidden)

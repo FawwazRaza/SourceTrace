@@ -62,6 +62,11 @@ select { color: var(--ink); background: white; border: 1px solid var(--line); pa
 #claim { width: 100%; margin: 14px 0 }
 #statement { font: 20px/1.5 Georgia, serif }
 #decisions label { font-size: 14px; margin: 10px 0 }
+.groups { margin-bottom: 18px }
+#groups div { margin: 12px 0; overflow-wrap: anywhere }
+#groups a { display: block; font-size: 14px; margin-left: 14px }
+.source:target { background: #e4f5ee }
+#graph circle:focus { stroke: var(--ink); stroke-width: 3 }
 @media (max-width: 750px) {
   .network { display: none }
   .hero { margin: 36px 0 24px }
