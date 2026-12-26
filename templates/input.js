@@ -23,12 +23,47 @@ function warn(value) {
 document.querySelector("#file").onchange = async event => {
   const file = event.target.files[0]
   if (!file) return
-  if (file.size > 800000) return warn("File too large.")
-  text.value = await file.text()
+  event.target.value = ""
+  if (file.size > 10000000) return warn("Choose a report up to 10 MB.")
+  const data = new FormData()
+  data.set("report", file)
+  const filename = document.querySelector("#filename")
+  filename.textContent = "Reading report…"
+  entry.inert = true
+  try {
+    const response = await fetch("/import", {method: "POST", body: data})
+    const result = await response.json()
+    if (!response.ok) throw Error(result.error)
+    text.value = result.text
+    filename.textContent = file.name + " · " + text.value.length + " characters"
+    warn(result.warning)
+  } catch (error) {
+    filename.textContent = "Import failed. Previous text retained."
+    warn(error.message)
+  } finally {
+    entry.inert = false
+  }
+}
+
+document.querySelector("#map").onclick = async () => {
   warn("")
+  try {
+    const response = await fetch("/map", {method: "POST", body: new FormData(entry)})
+    if (!response.ok) return warn((await response.json()).error)
+    const url = URL.createObjectURL(new Blob([await response.text()], {type: "text/html;charset=utf-8"}))
+    const link = document.createElement("a")
+    link.href = url
+    link.target = "_blank"
+    link.rel = "noopener"
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch {
+    warn("Could not build the map. Check the local server.")
+  }
 }
 
 document.querySelector("#example").onclick = () => {
+  document.querySelector("#filename").textContent = "transformer.md"
   text.value = JSON.parse(document.querySelector("#example-text").textContent)
   warn("")
 }

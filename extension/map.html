@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SourceTrace · Citation map</title>
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+<header>
+  <strong>SourceTrace</strong>
+  <a href="https://github.com/FawwazRaza/SourceTrace#quick-start" target="_blank" rel="noreferrer">Get the local app</a>
+</header>
+<main>
+  <div class="eyebrow">Report explorer</div>
+  <h1>Citation map</h1>
+  <details id="entry" open>
+    <summary>Paste a report or import a graph</summary>
+    <p>Use text with links, Markdown or numbered citations with a reference list. Open the local app for DOCX and PDF reports.</p>
+    <textarea id="text" dir="auto" maxlength="200000" placeholder="Paste your research report and its sources…"></textarea>
+    <div class="bar">
+      <button id="build">Map citations</button>
+      <label>Import TXT, Markdown or graph JSON <input id="file" type="file" accept=".txt,.md,.markdown,.json"></label>
+    </div>
+  </details>
+  <p id="message" role="alert"></p>
+  <section id="result" hidden>
+    <div class="bar"><b id="stats"></b><button id="json">Save graph JSON</button><button id="markdown">Save Mermaid</button></div>
+    <p id="warning"></p>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Find text or section" aria-label="Search cited passages">
+      <select id="filter" aria-label="Filter by source"></select>
+      <button id="clear">Reset</button>
+    </div>
+    <div class="bar"><span id="position" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+    <div id="board"><svg aria-hidden="true"></svg><div id="claims"></div><div id="sources"></div></div>
+    <details><summary id="library"></summary><ol id="links"></ol></details>
+    <p>Lines show which links appear in each passage. Read the sources before judging support or independence. A listed link with no passage may come from a bibliography or PDF annotation.</p>
+  </section>
+  <p>Mapping stays on this device. No source is requested until you open a link. Graph files include cited text and URLs.</p>
+</main>
+<script type="application/json" id="data">null</script>
+<script src="parse.js"></script>
+<script src="map.js"></script>
+<script src="capture.js"></script>
+</body>
+</html>

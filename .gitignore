@@ -6,3 +6,6 @@ __pycache__/
 *.snapshot.json
 sourcetrace-report.*
 sourcetrace-notes.json
+citation-map.json
+citation-map.html
+citation-map.mmd
