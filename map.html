@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SourceTrace · Citation map</title>
+  <style>* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f8f9f5; color: #153930 }
+header, .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+header { justify-content: space-between; background: #fff; border-bottom: 1px solid #dce4df; padding: 15px max(5%, (100% - 1060px)/2) }
+header strong { font: bold 26px Georgia, serif }
+main { width: min(1060px, 90%); margin: 38px auto }
+h1 { font: 48px Georgia, serif; margin: 6px 0 24px; letter-spacing: -1.5px }
+a, summary, .eyebrow { color: #086f60 }
+.eyebrow, small { font-size: 12px; text-transform: uppercase; letter-spacing: .09em; font-weight: 650 }
+p, label { font-size: 14px; color: #506660 }
+.bar { margin: 16px 0 }
+#stats, #position { margin-right: auto }
+button, input, textarea, select { max-width: 100%; font: inherit; font-size: 14px; border: 1px solid #c3d5cf; border-radius: 8px; background: white; color: inherit; padding: 10px 14px }
+input[type=file] { padding: 6px }
+button, summary, select { cursor: pointer; font-weight: 600 }
+button:hover, .active { border-color: #087666; background: #ddf3eb }
+button:disabled { opacity: .45; cursor: default }
+#build, #json { background: #076d61; color: white }
+textarea { width: 100%; min-height: 220px; resize: vertical }
+#message, #warning { color: #975210; overflow-wrap: anywhere }
+#search, select { flex: 1 1 250px; min-width: 0 }
+details, .card { background: white; padding: 18px; border: 1px solid #d8e3db; border-radius: 12px }
+#board { position: relative; display: grid; grid-template-columns: 49% 35%; justify-content: space-between; margin: 24px 0 }
+svg { position: absolute; width: 100%; height: 100%; pointer-events: none }
+#claims, #sources { display: flex; flex-direction: column; justify-content: space-evenly; gap: 14px; min-width: 0 }
+.card, li { overflow-wrap: anywhere; text-align: left }
+.card { position: relative; font-size: 15px; font-weight: 400 }
+.card.active { background: #e1f3ed; border-color: #007e6d }
+small { display: block; color: #087666; margin-bottom: 6px }
+.card a { font-weight: 600 }
+li { padding: 6px }
+@media (max-width: 650px) {
+  #board { grid-template-columns: 51% 39% }
+  .card { padding: 10px; font-size: 13px }
+  small { letter-spacing: 0; font-size: 11px }
+  h1 { font-size: 38px }
+  header strong { font-size: 22px }
+  header a { font-size: 13px }
+  input[type=file] { width: 100% }
+  #stats { width: 100% }
+  #entry { padding: 12px }
+}
+</style>
+</head>
+<body>
+<header>
+  <strong>SourceTrace</strong>
+  <a href="https://github.com/FawwazRaza/SourceTrace#quick-start" target="_blank" rel="noreferrer">Get the local app</a>
+</header>
+<main>
+  <div class="eyebrow">Report explorer</div>
+  <h1>Citation map</h1>
+  <details id="entry" open>
+    <summary>Paste a report or import a graph</summary>
+    <p>Use text with links, Markdown or numbered citations with a reference list. Open the local app for DOCX and PDF reports.</p>
+    <textarea id="text" dir="auto" maxlength="200000" placeholder="Paste your research report and its sources…"></textarea>
+    <div class="bar">
+      <button id="build">Map citations</button>
+      <label>Import TXT, Markdown or graph JSON <input id="file" type="file" accept=".txt,.md,.markdown,.json"></label>
+    </div>
+  </details>
+  <p id="message" role="alert"></p>
+  <section id="result" hidden>
+    <div class="bar"><b id="stats"></b><button id="json">Save graph JSON</button><button id="markdown">Save Mermaid</button></div>
+    <p id="warning"></p>
+    <div class="bar">
+      <input id="search" type="search" placeholder="Find text or section" aria-label="Search cited passages">
+      <select id="filter" aria-label="Filter by source"></select>
+      <button id="clear">Reset</button>
+    </div>
+    <div class="bar"><span id="position" aria-live="polite"></span><button id="prev">Previous</button><button id="next">Next</button></div>
+    <div id="board"><svg aria-hidden="true"></svg><div id="claims"></div><div id="sources"></div></div>
+    <details><summary id="library"></summary><ol id="links"></ol></details>
+    <p>Lines show which links appear in each passage. Read the sources before judging support or independence. A listed link with no passage may come from a bibliography or PDF annotation.</p>
+  </section>
+  <p>Mapping stays on this device. No source is requested until you open a link. Graph files include cited text and URLs.</p>
+</main>
+<script type="application/json" id="data">{"sources": [{"url": "https://arxiv.org/abs/1706.03762", "count": 2, "paper": "arXiv:1706.03762"}, {"url": "https://research.google/pubs/attention-is-all-you-need/", "count": 1, "paper": ""}, {"url": "https://huggingface.co/papers/1706.03762", "count": 1, "paper": ""}, {"url": "https://arxiv.org/abs/1810.04805", "count": 1, "paper": "arXiv:1810.04805"}, {"url": "https://aclanthology.org/N19-1423/", "count": 1, "paper": ""}], "claims": [{"section": "Machine translation", "text": "In 2017, Vaswani and colleagues proposed a model for sequence transduction that uses attention in place of recurrence and convolution.", "sources": [1]}, {"section": "Where the abstract appears", "text": "Google Research and Hugging Face both list the same Transformer paper.", "sources": [2, 3, 1]}, {"section": "Language understanding", "text": "BERT uses context from both sides of a word during pretraining, as described in the 2018 preprint and 2019 NAACL paper.", "sources": [4, 5]}], "unresolved": []}</script>
+<script>function address(raw) {
+  try {
+    const url = new URL(raw)
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port) return ""
+    url.hash = ""
+    for (const key of Array.from(url.searchParams.keys())) {
+      if (/^(utm_|fbclid$|gclid$|msclkid$)/i.test(key)) url.searchParams.delete(key)
+    }
+    return url.href.length <= 2048 ? url.href : ""
+  } catch {
+    return ""
+  }
+}
+
+function parseReport(text) {
+  if (text.length > 200000) throw Error("Use up to 200,000 characters.")
+  const references = new Map()
+  const listed = new Set()
+  const unresolved = new Set()
+  const body = []
+  const claims = []
+  const sources = []
+  const numbers = new Map()
+  const pattern = /https?:\/\/[^\s<>"']+|\b10\.\d{4,9}\/[-._;()/:a-z0-9]+/gi
+  function clean(value) {
+    let raw = value.replace(/[.,;!?\]}]+$/, "")
+    while (raw.endsWith(")") && raw.split(")").length > raw.split("(").length) raw = raw.slice(0,-1)
+    return address(raw.startsWith("10.") ? "https://doi.org/" + raw : raw)
+  }
+  function number(url) {
+    if (!numbers.has(url)) {
+      sources.push({url, count: 0})
+      numbers.set(url, sources.length)
+    }
+    return numbers.get(url)
+  }
+  let section = "Report"
+  let bibliography = false
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw.trim()
+    const heading = line.replace(/^[#* ]+|[:* ]+$/g,"")
+    if (/^(sources|references|works cited|citations|bibliography)$/i.test(heading)) {
+      bibliography = true
+      continue
+    }
+    if (line.startsWith("#")) {
+      section = heading
+      bibliography = false
+      continue
+    }
+    if (bibliography) {
+      line = line.replace(/(?:\barxiv\s*:\s*|(?<![/\w])abs\/)(\d{4}\.\d{4,5}(?:v\d+)?)/gi, "https://arxiv.org/abs/$1")
+    }
+    const ref = line.match(/^(?:\[(\^?\d+)\]:?|【(\d+)】|(\d+)[.)])\s*(.+)$/)
+    const urls = (line.match(pattern) || []).map(clean).filter(Boolean)
+    if (urls.length && (bibliography || (ref && !ref[3] && !ref[4].startsWith("(")))) {
+      for (const url of urls) listed.add(url)
+      if (ref) {
+        const key = ref[1] || ref[2] || ref[3]
+        if (!references.has(key)) references.set(key, new Set())
+        for (const url of urls) references.get(key).add(url)
+      }
+    } else if (line) body.push({line, section})
+  }
+  for (const {line, section} of body) {
+    const targets = []
+    function tag(url, label) {
+      if (!url) return label
+      targets.push({url, label})
+      return "\x01" + (targets.length - 1) + "\x02"
+    }
+    const marked = line.replace(/([.!?]) +((?:\[\^?\d+(?:, *\d+)*\] *)+)$/, " $2$1").replace(/[\x01\x02]/g,"")
+      .replace(/\[([^\]]*)\]\(<?(https?:\/\/[^\s<>]+?)>?\)/gi, (_, name, url) => tag(address(url), name))
+      .replace(pattern, value => tag(clean(value),value))
+      .replace(/\[(\^?\d+(?:\s*,\s*\d+)*)\]|【(\d+)】/g, (label, a, b) =>
+        (a || b).split(",").map(part => {
+          const key = part.trim()
+          const refs = references.get(key)
+          if (refs?.size === 1) return tag(refs.values().next().value, "[" + key + "]")
+          unresolved.add(key)
+          return "[" + key + "]"
+        }).join(" "))
+    for (const sentence of marked.split(/(?<=[.!?؟۔])\s+/)) {
+      const ids = new Set()
+      const value = sentence.replace(/\x01(\d+)\x02/g, (_, index) => {
+        const target = targets[index]
+        ids.add(number(target.url))
+        return target.label
+      })
+      if (!ids.size) continue
+      for (const id of ids) sources[id - 1].count++
+      claims.push({text: value, section, sources: Array.from(ids)})
+    }
+  }
+  for (const url of listed) number(url)
+  return {claims, sources, unresolved: Array.from(unresolved)}
+}
+</script>
+<script>const byId = id => document.getElementById(id)
+let graph
+let page = 0
+let focusClaim = 0
+const limit = 8
+
+function element(tag, text, parent) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+
+function sourceLink(holder, id, full) {
+  const source = graph.sources[id - 1]
+  const link = element("a", full ? source.url : new URL(source.url).hostname, holder)
+  link.href = source.url
+  link.target = "_blank"
+  link.rel = "noreferrer"
+  link.title = source.url
+}
+
+function show(data) {
+  const {sources, claims, unresolved} = data
+  if (!Array.isArray(sources) || !sources.length) throw Error("No web citations found. Include the reference list or expand hidden links first.")
+  if (!Array.isArray(claims) || !Array.isArray(unresolved) || sources.length > 500 || claims.length > 2000)
+    throw Error("Use a SourceTrace graph with up to 500 sources and 2,000 cited passages.")
+  for (const source of sources) {
+    if (typeof source.url !== "string" || !address(source.url)) throw Error("Invalid source URL.")
+    source.url = address(source.url)
+    source.count = 0
+  }
+  let total = 0
+  for (const claim of claims) {
+    if (typeof claim.text !== "string" || typeof claim.section !== "string" || !Array.isArray(claim.sources))
+      throw Error("Invalid cited passage.")
+    claim.sources = Array.from(new Set(claim.sources))
+    for (const id of claim.sources) {
+      if (!Number.isInteger(id) || !sources[id - 1]) throw Error("Missing source.")
+      sources[id - 1].count++
+      total++
+    }
+  }
+  graph = data
+  byId("message").textContent = ""
+  byId("entry").open = false
+  byId("result").hidden = false
+  byId("stats").textContent = claims.length + " cited passages · " + sources.length + " sources · " + total + " connections"
+  const unused = sources.filter(s => !s.count).length
+  byId("warning").textContent = (data.warning ? data.warning + " " : "") + (unused ? unused + " listed without a linked passage. " : "") +
+    (unresolved.length ? "Unresolved references: " + unresolved.join(", ") : "")
+  const filter = byId("filter")
+  filter.replaceChildren(new Option("All sources", ""))
+  byId("links").replaceChildren()
+  byId("library").textContent = "All source URLs (" + sources.length + ")"
+  sources.forEach((source, i) => {
+    filter.add(new Option((i+1) + " · " + new URL(source.url).hostname + " (" + source.count + ")", i+1))
+    const li = element("li", "", byId("links"))
+    sourceLink(li, i+1, true)
+    li.append(" · " + source.count + " linked")
+  })
+  byId("search").value = ""
+  reset()
+}
+
+function drawLines() {
+  const board = byId("board").getBoundingClientRect()
+  const svg = document.querySelector("#board svg")
+  svg.replaceChildren()
+  for (const card of byId("claims").children) {
+    const a = card.getBoundingClientRect()
+    const claim = graph.claims[card.dataset.id - 1]
+    for (const id of claim.sources) {
+      const b = byId("source-" + id).getBoundingClientRect()
+      const x = a.right - board.left
+      const y = a.top + a.height / 2 - board.top
+      const u = b.left - board.left
+      const v = b.top + b.height / 2 - board.top
+      const mid = (x + u) / 2
+      const path = document.createElementNS(svg.namespaceURI, "path")
+      path.setAttribute("d", "M"+x+" "+y+" C"+mid+" "+y+" "+mid+" "+v+" "+u+" "+v)
+      path.setAttribute("fill","none")
+      path.setAttribute("stroke", !focusClaim || focusClaim === Number(card.dataset.id) ? "#0b8973" : "#dce6dd")
+      path.setAttribute("stroke-width","2")
+      svg.append(path)
+    }
+  }
+}
+
+function render() {
+  const query = byId("search").value.trim().toLowerCase()
+  const id = Number(byId("filter").value)
+  const matches = graph.claims.map((claim, i) => ({...claim, number: i+1})).filter(c =>
+    (!id || c.sources.includes(id)) && (c.section + " " + c.text).toLowerCase().includes(query))
+  const start = page * limit
+  const items = matches.slice(start, start + limit)
+  byId("position").textContent = items.length ? (start+1) + "–" + (start + items.length) + " of " + matches.length : "No linked passages"
+  byId("next").disabled = start + limit >= matches.length
+  byId("prev").disabled = page === 0
+  byId("claims").replaceChildren()
+  byId("sources").replaceChildren()
+  const ids = new Set()
+  for (const claim of items) {
+    const card = element("button", "", byId("claims"))
+    card.className = "card"
+    card.dataset.id = claim.number
+    element("small", claim.number + " · " + claim.section, card)
+    element("span", claim.text, card).dir = "auto"
+    card.setAttribute("aria-label", claim.text + " · sources " + claim.sources.join(", "))
+    card.onclick = () => {
+      focusClaim = focusClaim === claim.number ? 0 : claim.number
+      for (const child of byId("claims").children) {
+        child.classList.toggle("active", Number(child.dataset.id) === focusClaim)
+        child.setAttribute("aria-pressed", child.classList.contains("active"))
+      }
+      drawLines()
+    }
+    claim.sources.forEach(n => ids.add(n))
+  }
+  if (id) ids.add(id)
+  if (!graph.claims.length && !id) graph.sources.forEach((s,i) => ids.add(i+1))
+  for (const n of Array.from(ids).sort((a,b) => a-b)) {
+    const source = graph.sources[n-1]
+    const card = element("div", "", byId("sources"))
+    card.className = n === id ? "card active" : "card"
+    card.id = "source-" + n
+    element("small", "Source " + n + " · " + source.count + " linked", card)
+    sourceLink(card, n, false)
+    element("div", source.paper || new URL(source.url).pathname.slice(0,65), card)
+  }
+  drawLines()
+}
+
+function reset() {
+  page = 0
+  focusClaim = 0
+  render()
+}
+
+function load(text) {
+  try {
+    show(parseReport(text))
+  } catch (error) {
+    byId("message").textContent = error.message
+    byId("result").hidden = true
+  }
+}
+
+function save(name, text, type) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([text], {type}))
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
+byId("json").onclick = () => save("citation-map.json", JSON.stringify(graph, null, 2), "application/json")
+byId("markdown").onclick = () => {
+  const lines = ["flowchart LR"]
+  graph.sources.forEach((s,i) => lines.push('  S'+(i+1)+'["'+(i+1)+' · '+new URL(s.url).hostname.replace(/[^a-z0-9.-]/gi,"")+'"]'))
+  graph.claims.forEach((c,i) => {
+    lines.push('  C'+(i+1)+'["Claim '+(i+1)+'"]')
+    for (const n of c.sources) lines.push("  C"+(i+1)+" --> S"+n)
+  })
+  save("citation-map.mmd", lines.join("\n"), "text/plain")
+}
+byId("prev").onclick = () => { page--; focusClaim = 0; render() }
+byId("next").onclick = () => { page++; focusClaim = 0; render() }
+byId("clear").onclick = () => { byId("search").value = ""; byId("filter").value = ""; reset() }
+byId("filter").onchange = byId("search").oninput = reset
+byId("text").oninput = () => { byId("result").hidden = true }
+byId("build").onclick = () => load(byId("text").value)
+byId("file").onchange = async event => {
+  const file = event.target.files[0]
+  if (!file) return
+  event.target.value = ""
+  try {
+    if (file.size > 4000000) throw Error("File exceeds 4 MB.")
+    const text = await file.text()
+    if (file.name.toLowerCase().endsWith(".json")) {
+      byId("text").value = ""
+      show(JSON.parse(text))
+    } else {
+      byId("text").value = text
+      load(text)
+    }
+  } catch (error) {
+    byId("result").hidden = true
+    byId("message").textContent = error.message
+  }
+}
+new ResizeObserver(() => { if (graph) drawLines() }).observe(byId("board"))
+const initial = JSON.parse(byId("data").textContent)
+if (initial) show(initial)
+</script>
+
+</body>
+</html>
