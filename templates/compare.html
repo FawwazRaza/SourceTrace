@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block actions %}
+<div class="row"><a href="./">Example report</a><a href="https://github.com/FawwazRaza/SourceTrace#quick-start">Get the local app</a></div>
+{% endblock %}
+{% block content %}
+<section class="summary">
+  <div class="eyebrow">Browser edition</div>
+  <h1>Compare <em>source text.</em></h1>
+  <p>Paste two articles or abstracts to find repeated passages. Everything stays in this tab. Use the local app to fetch URLs and compare PDFs.</p>
+</section>
+<form class="panel" id="compare">
+  <div class="texts">
+    <label>Source A<textarea dir="auto" required maxlength="200000" placeholder="Paste the first passage…"></textarea></label>
+    <label>Source B<textarea dir="auto" required maxlength="200000" placeholder="Paste the second passage…"></textarea></label>
+  </div>
+  <div class="row"><small>Up to 12,000 words per source</small><button>Compare passages →</button></div>
+</form>
+<section id="output" aria-live="polite" hidden>
+  <h2 id="outcome"></h2>
+  <p id="score"></p>
+  <blockquote dir="auto" id="passage"></blockquote>
+  <p>Common wording can reflect a shared abstract or quotation. Check the original publication before drawing conclusions about authorship.</p>
+</section>
+<style>
+  .texts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+  .texts textarea { min-height: 240px; font-weight: 400 }
+  blockquote { overflow-wrap: anywhere }
+  @media(max-width: 620px) { .texts { grid-template-columns: 1fr } }
+</style>
+<script>{% include "compare.js" %}</script>
+{% endblock %}

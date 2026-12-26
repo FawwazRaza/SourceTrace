@@ -64,7 +64,7 @@ function draw(id) {
     const {x, y} = points[i]
     const active = id ? number === id : selected.includes(number)
     source.setAttribute("aria-pressed", active)
-    source.onclick = () => draw(active ? "" : number)
+    source.onclick = () => draw(id === number ? "" : number)
     const circle = shape("circle", {cx: x, cy: y, r: 15, fill: active ? "#183732" : "#087666"})
     const label = shape("text", {x, y: y + 5, "text-anchor": "middle", fill: "white"})
     label.textContent = number
@@ -80,11 +80,17 @@ function draw(id) {
       }
     }
   })
-  reset.hidden = !id
+  reset.hidden = !id && !selected.length
   document.querySelector("#empty").hidden = pairs.some(pair => !pair.hidden)
 }
 
-reset.onclick = () => draw("")
+reset.onclick = () => {
+  selected = []
+  if (claim) {
+    claim.value = ""
+    claim.onchange()
+  } else draw("")
+}
 draw("")
 
 function download(name, content, type) {
@@ -102,11 +108,16 @@ document.querySelector("#json").onclick = () => {
 const save = document.querySelector("#save")
 if (location.protocol === "file:") {
   save.hidden = true
-  document.querySelector(".new").hidden = true
+  document.querySelector(".new")?.remove()
   document.querySelector(".brand").removeAttribute("href")
 }
 save.onclick = () => {
   const copy = document.documentElement.cloneNode(true)
+  if (claim) {
+    copy.querySelector("#decisions").replaceChildren()
+    copy.querySelector("#statement").textContent = ""
+    copy.querySelector("#feedback").textContent = "Load your saved notes to restore citation assessments."
+  }
   for (const link of copy.querySelectorAll("[data-file]")) link.removeAttribute("href")
   download("sourcetrace-report.html", "<!doctype html>" + copy.outerHTML, "text/html")
 }

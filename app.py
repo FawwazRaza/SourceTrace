@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from documents import read_pdf
 from snapshots import load_snapshot
 from flask import Flask, abort, render_template, request
@@ -27,7 +29,7 @@ def privacy(response):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", example=Path(app.root_path, "examples/transformer.md").read_text(encoding="utf8"))
 
 
 @app.post("/review")

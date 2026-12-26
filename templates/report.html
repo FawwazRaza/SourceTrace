@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% block actions %}
 <div class="row">
-  <a class="new" href="/">New review</a>
+  {% if hosted %}<a href="https://fawwazraza.github.io/SourceTrace/compare.html">Compare texts</a><a href="https://github.com/FawwazRaza/SourceTrace">GitHub</a>
+  {% else %}<a class="new" href="/">New review</a>{% endif %}
   <button id="json" class="link">Save JSON</button>
   <button id="save">Save HTML</button>
 </div>
 {% endblock %}
 {% block content %}
 <section class="summary">
-  <div class="eyebrow">Citation review</div>
-  <h1>Source map</h1>
-  <p>{{ pages|length }} sources · {{ pairs|length }} connected pairs · {{ unread }} unavailable for text comparison</p>
+  <div class="eyebrow">{{ "Research report · Transformer and BERT" if hosted else "Citation review" }}</div>
+  <h1>{{ "Five links, two papers." if hosted else "Source map" }}</h1>
+  {% if hosted %}<p>Three pages share the Transformer abstract. Two records describe BERT. Choose a claim to review the evidence or try your own texts.</p>{% endif %}
+  <p>{{ pages|length }} sources · {{ pairs|length }} connected pair{{ "s" if pairs|length != 1 else "" }} · {{ unread }} unavailable for text comparison</p>
+  <div id="families"><div id="clusters"></div><small>Grouped by shared passages or identifiers. Review each group before counting independent sources.</small></div>
 </section>
 {% include "claims.html" %}
 <details class="groups">
@@ -65,5 +68,6 @@
 </details>
 <script type="application/json" id="result">{{ result|tojson }}</script>
 <script>{% include "claims.js" %}
-{% include "graph.js" %}</script>
+{% include "graph.js" %}
+{% include "evidence.js" %}</script>
 {% endblock %}

@@ -13,6 +13,7 @@ from mcp.client.stdio import stdio_client
 from pydantic import ValidationError
 
 from app import app
+from claims import selected_claims
 from snapshots import Snapshot, capture
 
 PAPER = "https://arxiv.org/abs/1706.03762"
@@ -20,6 +21,20 @@ COPY = "https://huggingface.co/papers/1706.03762"
 
 
 class InterfaceTests(unittest.IsolatedAsyncioTestCase):
+    def test_example_report(self):
+        client = app.test_client()
+        page = BeautifulSoup(client.get("/").data, "html.parser")
+        text = json.loads(page.select_one("#example-text").string)
+        response = client.post("/review", headers={"Origin": "http://localhost"}, data={"text": text})
+        links = response.json["links"]
+        self.assertEqual([link["count"] for link in links], [2, 1, 1, 1, 1])
+        urls = [link["url"] for link in links]
+        claims = selected_claims(text, urls)
+        self.assertEqual([claim["sources"] for claim in claims], [[1], [2, 3, 1], [4, 5]])
+        subset = selected_claims(text, urls[-2:])
+        self.assertEqual(len(subset), 1)
+        self.assertEqual(subset[0]["sources"], [1, 2])
+
     def test_link_limits(self):
         for urls in ([PAPER, PAPER + "#abstract"], [PAPER] * 2, []):
             with self.assertRaises(ValueError):
