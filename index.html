@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SourceTrace · Source review</title>
+  <link rel="icon" href="data:,">
+  <style>:root {
+  --ink: #162f2c;
+  --muted: #536660;
+  --green: #087062;
+  --line: #d7dfda;
+  --paper: #f8f9f5;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; font: 16px/1.55 "Segoe UI", sans-serif; background: var(--paper); color: var(--ink) }
+.wrap { width: min(940px, 91%); margin: auto }
+main { padding-bottom: 72px }
+header { background: white; border-bottom: 1px solid var(--line); padding: 20px 0 }
+.row, .brand, .source { display: flex; align-items: center; gap: 16px }
+.row { justify-content: space-between }
+.brand { font: bold 26px Georgia, serif; letter-spacing: -1px; gap: 8px; color: var(--ink) }
+.brand svg, em, a, .eyebrow, .import, .link { color: var(--green) }
+.status, small { font-size: 14px; color: var(--muted) }
+.status:before { content: ""; display: inline-block; border-radius: 50%; background: #149b71; width: 8px; height: 8px; margin-right: 9px }
+a { text-decoration: none; font-weight: 600 }
+a:hover, .import:hover, .link:hover { text-decoration: underline }
+.brand:hover { text-decoration: none }
+.hero { margin: 72px 0 38px }
+.eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 2px }
+h1, h2 { font: 56px/1.1 Georgia, serif; letter-spacing: -2px; margin: 12px 0 }
+h2 { font-size: 32px; letter-spacing: -1px; margin: 32px 0 20px }
+p { color: var(--muted); margin: 8px 0 }
+.hero p { max-width: 530px; font-size: 18px }
+.network { background: radial-gradient(#d7dfda 1px, transparent 1px) 0 0 / 14px 14px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px #25382c06 }
+label { font-weight: 600 }
+button, .import { cursor: pointer; font: 600 15px "Segoe UI", sans-serif; border: none }
+button { border-radius: 8px; background: var(--green); color: white; padding: 14px 22px }
+button span { margin-left: 14px }
+button:hover, .number[aria-pressed=true] { background: var(--ink) }
+button:disabled { opacity: .6; cursor: default }
+.link, .link:hover { background: transparent; padding: 8px 0 }
+.import { position: relative; border: 1px solid var(--line); padding: 7px 14px; border-radius: 7px }
+.import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100% }
+.import:focus-within { outline: 2px solid var(--green) }
+textarea { display: block; width: 100%; min-height: 210px; resize: vertical; font: inherit; color: inherit; padding: 18px; margin: 16px 0 23px; border-radius: 9px; background: #fbfcfa; border: 1px solid #c8d3cd }
+textarea:focus { outline: 2px solid var(--green); outline-offset: 2px }
+.note { margin-top: 18px; color: var(--muted); font-size: 15px }
+#message, .warning { color: #9f4516; margin-top: 12px }
+#choices, .sources { max-height: 460px; overflow-y: auto; margin: 20px 0 }
+#choices label, .source { display: flex; gap: 14px; padding: 14px 0; font-size: 15px; font-weight: 400; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; cursor: pointer }
+#choices input { accent-color: var(--green); width: 17px; flex-shrink: 0 }
+.summary { margin: 28px 0 18px }
+.summary h1 { font-size: clamp(34px, 5vw, 48px); margin: 8px 0 }
+.summary p { max-width: 760px }
+.review { padding: 16px 24px }
+.review button { padding: 9px 15px }
+.overview { display: grid; grid-template-columns: 35% 1fr; gap: 30px; align-items: center }
+#graph { width: 100%; background: var(--paper); border-radius: 12px }
+#graph circle, #graph text { cursor: pointer }
+.sources { min-width: 0; margin: 0 }
+.source { cursor: auto }
+.source:last-child { border: none }
+.source small { display: block; font-size: 13px }
+.number { border-radius: 50%; width: 32px; height: 32px; flex-shrink: 0; padding: 0 }
+article.panel { padding: 20px 24px; margin-bottom: 12px; overflow-wrap: anywhere }
+blockquote { margin: 14px 0 0; border-left: 3px solid var(--green); padding-left: 14px; font: italic 18px/1.5 Georgia, serif }
+summary { cursor: pointer; color: var(--green); margin-top: 16px }
+.review { margin-bottom: 22px; overflow-wrap: anywhere }
+select { color: var(--ink); background: white; border: 1px solid var(--line); padding: 10px; border-radius: 6px; font: inherit; max-width: 100% }
+#claim { width: 100%; margin: 14px 0 }
+#statement { font: 20px/1.5 Georgia, serif }
+#decisions label { font-size: 14px; margin: 10px 0 }
+.groups { margin-bottom: 18px }
+#groups div { margin: 12px 0; overflow-wrap: anywhere }
+#groups a { display: block; font-size: 14px; margin-left: 14px }
+.source:target { background: #e4f5ee }
+#graph circle:focus { stroke: var(--ink); stroke-width: 3 }
+.attachments { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px }
+#pdfnames, #local { overflow-wrap: anywhere }
+.language { display: block; margin-bottom: 20px; font-weight: 400; font-size: 14px }
+[data-file] { display: inline-block; margin-right: 12px }
+.family { color: #075e50; font-size: 14px; border-radius: 24px; padding: 7px 14px; background: #def2eb }
+.family:hover { background: #bde6d7 }
+#clusters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px }
+#progress { font-weight: 600; color: var(--green) }
+#decisions label { display: grid; grid-template-columns: minmax(0, 1fr) 175px 155px }
+#decisions select { min-width: 0 }
+@media (max-width: 750px) {
+  #decisions label { grid-template-columns: 1fr }
+  .network { display: none }
+  .hero { margin: 36px 0 24px }
+  h1 { font-size: 41px }
+  .overview { grid-template-columns: 1fr }
+  #graph { max-width: 260px; justify-self: center }
+  .panel { padding: 18px }
+  .row { flex-wrap: wrap; gap: 10px }
+  .brand { font-size: 22px }
+  button { padding: 12px 14px }
+  .note small { font-size: 12px }
+}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="./">
+        <svg width="38" height="34" viewBox="0 0 38 34" fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="14" cy="15" r="11"/><circle cx="24" cy="19" r="11"/>
+          <circle cx="19" cy="17" r="2" fill="currentColor"/>
+        </svg>
+        SourceTrace
+      </a>
+      
+<div class="row">
+  <a href="https://fawwazraza.github.io/SourceTrace/compare.html">Compare texts</a><a href="https://github.com/FawwazRaza/SourceTrace">GitHub</a>
+  
+  <button id="json" class="link">Save JSON</button>
+  <button id="save">Save HTML</button>
+</div>
+
+    </div>
+  </header>
+  <main class="wrap">
+<section class="summary">
+  <div class="eyebrow">Research report · Transformer and BERT</div>
+  <h1>Five links, two papers.</h1>
+  <p>Three pages share the Transformer abstract. Two records describe BERT. Choose a claim to review the evidence or try your own texts.</p>
+  <p>5 sources · 4 connected pairs · 0 unavailable for text comparison</p>
+  <div id="families"><div id="clusters"></div><small>Grouped by shared passages or identifiers. Review each group before counting independent sources.</small></div>
+</section>
+
+<section class="panel review">
+  <div class="row">
+    <label for="claim">Review by claim</label>
+    <div class="row">
+      <label class="import">Load notes<input type="file" id="load" accept=".json"></label>
+      <button id="notes">Save notes</button>
+    </div>
+  </div>
+  <select id="claim">
+    <option value="">All sources</option>
+    
+    <option value="0">1 · Machine translation · In 2017, Vaswani and colleagues proposed a model for sequence transduction that uses atten</option>
+    
+    <option value="1">2 · Where the abstract appears · Google Research and Hugging Face both list the same Transformer paper.</option>
+    
+    <option value="2">3 · Language understanding · BERT uses context from both sides of a word during pretraining, as described in the 2018 p</option>
+    
+  </select>
+  <div id="statement" dir="auto"></div>
+  <div id="decisions"></div>
+  <small id="progress" aria-live="polite"></small>
+  <small id="feedback" role="status">Labels are local to each claim. Save notes before closing this page.</small>
+</section>
+<script type="application/json" id="claims">[{"section": "Machine translation", "sources": [1], "text": "In 2017, Vaswani and colleagues proposed a model for sequence transduction that uses attention in place of recurrence and convolution."}, {"section": "Where the abstract appears", "sources": [2, 3, 1], "text": "Google Research and Hugging Face both list the same Transformer paper."}, {"section": "Language understanding", "sources": [4, 5], "text": "BERT uses context from both sides of a word during pretraining, as described in the 2018 preprint and 2019 NAACL paper."}]</script>
+
+<details class="groups">
+  <summary>Group versions by paper identifier</summary>
+  <div id="groups"></div>
+</details>
+<section class="panel overview">
+  <svg id="graph" viewBox="-155 -155 310 310" aria-label="Source connections"></svg>
+  <div class="sources">
+    
+    <div class="source" data-ids='["arXiv:1706.03762"]' id="source-1">
+      <button class="number" data-id="1">1</button>
+      <div>
+        
+        <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noreferrer">[1706.03762] Attention Is All You Need</a>
+        <small>https://arxiv.org/abs/1706.03762</small>
+        
+        <small>arXiv:1706.03762</small>
+        
+          
+          <small>Published 2017/06/12 · citation_date</small>
+          
+        
+          
+          
+        
+        
+      </div>
+    </div>
+    
+    <div class="source" data-ids='[]' id="source-2">
+      <button class="number" data-id="2">2</button>
+      <div>
+        
+        <a href="https://research.google/pubs/attention-is-all-you-need/" target="_blank" rel="noreferrer">Attention is All You Need</a>
+        <small>https://research.google/pubs/attention-is-all-you-need/</small>
+        
+        
+        
+          
+          <small>Published 2017 · citation_publication_date</small>
+          
+        
+          
+          
+        
+        
+      </div>
+    </div>
+    
+    <div class="source" data-ids='[]' id="source-3">
+      <button class="number" data-id="3">3</button>
+      <div>
+        
+        <a href="https://huggingface.co/papers/1706.03762" target="_blank" rel="noreferrer">Paper page - Attention Is All You Need</a>
+        <small>https://huggingface.co/papers/1706.03762</small>
+        
+        
+        
+          
+          <small>Publication date unknown</small>
+        
+          
+          
+        
+        
+      </div>
+    </div>
+    
+    <div class="source" data-ids='["arXiv:1810.04805"]' id="source-4">
+      <button class="number" data-id="4">4</button>
+      <div>
+        
+        <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noreferrer">[1810.04805] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</a>
+        <small>https://arxiv.org/abs/1810.04805</small>
+        
+        <small>arXiv:1810.04805</small>
+        
+          
+          <small>Published 2018/10/11 · citation_date</small>
+          
+        
+          
+          
+        
+        
+      </div>
+    </div>
+    
+    <div class="source" data-ids='["DOI:10.18653/v1/n19-1423"]' id="source-5">
+      <button class="number" data-id="5">5</button>
+      <div>
+        
+        <a href="https://aclanthology.org/N19-1423/" target="_blank" rel="noreferrer">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding - ACL Anthology</a>
+        <small>https://aclanthology.org/N19-1423/</small>
+        
+        <small>DOI:10.18653/v1/n19-1423</small>
+        
+          
+          <small>Published 2019/6 · citation_publication_date</small>
+          
+        
+          
+          
+        
+        
+      </div>
+    </div>
+    
+  </div>
+</section>
+<div class="row">
+  <h2>Connections</h2>
+  <button class="link" id="reset">Show all</button>
+</div>
+<p id="empty" hidden>No connections detected for this selection.</p>
+
+<article class="panel" data-forward="False" data-reverse="True" data-a="1" data-b="2">
+  <strong>1 &amp; 2 &nbsp; · &nbsp; Shared text</strong>
+  <p>Source 2 links to 1 via arXiv:1706.03762</p><p>95% of the shorter text’s distinct eight-word phrases match.</p>
+  
+  <blockquote>… abstract the dominant sequence transduction models are based …</blockquote>
+</article>
+
+<article class="panel" data-forward="False" data-reverse="True" data-a="1" data-b="3">
+  <strong>1 &amp; 3 &nbsp; · &nbsp; Shared text</strong>
+  <p>Source 3 links to 1 via arXiv:1706.03762</p><p>95% of the shorter text’s distinct eight-word phrases match.</p>
+  
+  <blockquote>… the dominant sequence transduction models are based on …</blockquote>
+</article>
+
+<article class="panel" data-forward="False" data-reverse="False" data-a="2" data-b="3">
+  <strong>2 &amp; 3 &nbsp; · &nbsp; Shared text</strong>
+  <p>Both pages link to arXiv:1706.03762</p><p>67% of the shorter text’s distinct eight-word phrases match.</p>
+  
+  <blockquote>… the dominant sequence transduction models are based on …</blockquote>
+</article>
+
+<article class="panel" data-forward="False" data-reverse="False" data-a="4" data-b="5">
+  <strong>4 &amp; 5 &nbsp; · &nbsp; Shared text</strong>
+  <p>95% of the shorter text’s distinct eight-word phrases match.</p>
+  
+  <blockquote>… we introduce a new language representation model called …</blockquote>
+</article>
+
+<p class="note">Arrows point to cited sources. Dates are page metadata and may be incomplete. Select a source number to filter connections. Matching text can come from a shared abstract or boilerplate. A link alone does not establish who wrote a passage first. No match does not establish independence.</p>
+<details>
+  <summary>How the comparison works</summary>
+  <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. Local PDF files stay on your device and are excluded from HTML downloads.  It checks the first 12,000 words of web text or up to 12,000 distinct sequences per PDF for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>
+</details>
+<script type="application/json" id="result">{"pages": [{"dates": {"published": {"date": "2017/06/12", "field": "citation_date"}}, "error": "", "ids": ["arXiv:1706.03762"], "number": 1, "title": "[1706.03762] Attention Is All You Need", "url": "https://arxiv.org/abs/1706.03762"}, {"dates": {"published": {"date": "2017", "field": "citation_publication_date"}}, "error": "", "ids": [], "number": 2, "title": "Attention is All You Need", "url": "https://research.google/pubs/attention-is-all-you-need/"}, {"dates": {}, "error": "", "ids": [], "number": 3, "title": "Paper page - Attention Is All You Need", "url": "https://huggingface.co/papers/1706.03762"}, {"dates": {"published": {"date": "2018/10/11", "field": "citation_date"}}, "error": "", "ids": ["arXiv:1810.04805"], "number": 4, "title": "[1810.04805] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding", "url": "https://arxiv.org/abs/1810.04805"}, {"dates": {"published": {"date": "2019/6", "field": "citation_publication_date"}}, "error": "", "ids": ["DOI:10.18653/v1/n19-1423"], "number": 5, "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding - ACL Anthology", "url": "https://aclanthology.org/N19-1423/"}], "pairs": [{"a": 1, "arrows": [2], "b": 2, "details": ["Source 2 links to 1 via arXiv:1706.03762", "95% of the shorter text\u2019s distinct eight-word phrases match."], "excerpt": "abstract the dominant sequence transduction models are based", "kind": "Shared text", "locations": []}, {"a": 1, "arrows": [3], "b": 3, "details": ["Source 3 links to 1 via arXiv:1706.03762", "95% of the shorter text\u2019s distinct eight-word phrases match."], "excerpt": "the dominant sequence transduction models are based on", "kind": "Shared text", "locations": []}, {"a": 2, "arrows": [], "b": 3, "details": ["Both pages link to arXiv:1706.03762", "67% of the shorter text\u2019s distinct eight-word phrases match."], "excerpt": "the dominant sequence transduction models are based on", "kind": "Shared text", "locations": []}, {"a": 4, "arrows": [], "b": 5, "details": ["95% of the shorter text\u2019s distinct eight-word phrases match."], "excerpt": "we introduce a new language representation model called", "kind": "Shared text", "locations": []}], "unread": 0}</script>
+<script>const claim = document.querySelector("#claim")
+let selected = []
+if (claim) {
+  const claims = JSON.parse(document.querySelector("#claims").textContent)
+  const urls = Array.from(document.querySelectorAll(".source a"), link => link.getAttribute("href") || link.textContent)
+  const labels = ["Unclear", "Original publication", "Republication", "Commentary"]
+  const feedback = document.querySelector("#feedback")
+  const decisions = document.querySelector("#decisions")
+  let notes = {}
+  let support = {}
+  const verdicts = ["Unchecked", "Supports", "Partial support", "Contradicts", "No support"]
+  const total = claims.reduce((n, item) => n + item.sources.length, 0)
+
+  function progress() {
+    const reviewed = Object.values(support).filter(value => value !== "Unchecked").length
+    document.querySelector("#progress").textContent = reviewed + " of " + total + " citations assessed. "
+  }
+
+  function showClaim() {
+    const item = claims[claim.value]
+    selected = item ? item.sources.map(String) : []
+    document.querySelector("#statement").textContent = item ? item.text : ""
+    decisions.replaceChildren()
+    for (const id of selected) {
+      const row = document.createElement("label")
+      row.className = "row"
+      row.append(id + " · " + document.querySelector("#source-" + id + " a").textContent)
+      const choice = document.createElement("select")
+      const key = claim.value + "-" + id
+      for (const label of labels) choice.add(new Option(label, label))
+      choice.value = notes[key] || labels[0]
+      choice.onchange = () => {
+        notes[key] = choice.value
+        feedback.textContent = "Unsaved changes. Save notes to keep these labels."
+      }
+      choice.setAttribute("aria-label", "Role of source " + id)
+      const verdict = document.createElement("select")
+      verdict.setAttribute("aria-label", "Evidence from source " + id)
+      for (const label of verdicts) verdict.add(new Option(label, label))
+      verdict.value = support[key] || verdicts[0]
+      verdict.onchange = () => {
+        support[key] = verdict.value
+        progress()
+        feedback.textContent = "Save notes to keep this assessment."
+      }
+      row.append(choice, verdict)
+      decisions.append(row)
+    }
+    progress()
+    draw("")
+  }
+
+  claim.onchange = showClaim
+  document.querySelector("#notes").onclick = () => {
+    download("sourcetrace-notes.json", JSON.stringify({urls, claims, notes, support}, null, 2), "application/json")
+    feedback.textContent = "Notes exported with the cited sentences."
+  }
+  document.querySelector("#load").onchange = async event => {
+    try {
+      const data = JSON.parse(await event.target.files[0].text())
+      if (JSON.stringify(data.urls) !== JSON.stringify(urls) ||
+          JSON.stringify(data.claims) !== JSON.stringify(claims) ||
+          !data.notes || typeof data.notes !== "object" || Array.isArray(data.notes) ||
+          !Object.values(data.notes).every(label => labels.includes(label))) throw Error()
+      const loaded = data.support ?? {}
+      if (typeof loaded !== "object" || Array.isArray(loaded)) throw Error()
+      for (const [key, value] of Object.entries(loaded)) {
+        const [index, id] = key.split("-")
+        if (key !== Number(index) + "-" + Number(id) ||
+            !claims[index]?.sources.includes(Number(id)) || !verdicts.includes(value)) throw Error()
+      }
+      support = loaded
+      notes = data.notes
+      showClaim()
+      feedback.textContent = "Notes loaded."
+    } catch {
+      feedback.textContent = "Choose notes saved for this exact report and source selection."
+    }
+    event.target.value = ""
+  }
+  progress()
+  claim.value = ""
+  decisions.replaceChildren()
+  document.querySelector("#statement").textContent = ""
+}
+const graph = document.querySelector("#graph")
+const sources = Array.from(document.querySelectorAll(".number"))
+const pairs = Array.from(document.querySelectorAll("article"))
+const reset = document.querySelector("#reset")
+
+function shape(tag, attrs) {
+  const element = document.createElementNS(graph.namespaceURI, tag)
+  for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value)
+  graph.append(element)
+  return element
+}
+
+const groups = new Map()
+for (const source of document.querySelectorAll(".source")) {
+  for (const id of JSON.parse(source.dataset.ids)) {
+    if (!groups.has(id)) groups.set(id, [])
+    groups.get(id).push(source)
+  }
+}
+const list = document.querySelector("#groups")
+list.replaceChildren()
+if (!groups.size) list.textContent = "No paper identifiers found."
+for (const [id, members] of groups) {
+  const group = document.createElement("div")
+  group.textContent = id
+  for (const source of members) {
+    const link = document.createElement("a")
+    link.href = "#" + source.id
+    link.textContent = source.querySelector(".number").textContent + " · " + source.querySelector("a").getAttribute("href")
+    group.append(link)
+  }
+  list.append(group)
+}
+
+function arrow(from, to, color) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x)
+  const x = to.x - 17 * Math.cos(angle)
+  const y = to.y - 17 * Math.sin(angle)
+  shape("path", {d: "M0 0 L-9 4 L-9 -4 Z", fill: color,
+    transform: "translate(" + x + " " + y + ") rotate(" + (angle * 180 / Math.PI) + ")"})
+}
+
+const points = sources.map((source, index) => {
+  const angle = 2 * Math.PI * index / sources.length - Math.PI / 2
+  return {x: 121 * Math.cos(angle), y: 121 * Math.sin(angle)}
+})
+
+function draw(id) {
+  graph.replaceChildren()
+  shape("circle", {cx: 0, cy: 0, r: 121, fill: "none", stroke: "#cddbd5", "stroke-dasharray": "3 4"})
+  for (const pair of pairs) {
+    const {a, b} = pair.dataset
+    pair.hidden = id ? a !== id && b !== id : Boolean(selected.length && !selected.includes(a) && !selected.includes(b))
+    const from = points[a - 1]
+    const to = points[b - 1]
+    const color = pair.hidden ? "#ccd6d1" : "#128575"
+    if (pair.dataset.forward === "True") arrow(from, to, color)
+    if (pair.dataset.reverse === "True") arrow(to, from, color)
+    shape("line", {x1: from.x, y1: from.y, x2: to.x, y2: to.y,
+      stroke: color, "stroke-width": 2})
+  }
+  sources.forEach((source, i) => {
+    const number = source.dataset.id
+    const {x, y} = points[i]
+    const active = id ? number === id : selected.includes(number)
+    source.setAttribute("aria-pressed", active)
+    source.onclick = () => draw(active ? "" : number)
+    const circle = shape("circle", {cx: x, cy: y, r: 15, fill: active ? "#183732" : "#087666"})
+    const label = shape("text", {x, y: y + 5, "text-anchor": "middle", fill: "white"})
+    label.textContent = number
+    circle.setAttribute("tabindex", "0")
+    circle.setAttribute("role", "button")
+    circle.setAttribute("aria-label", "Filter source " + number)
+    circle.onclick = label.onclick = source.onclick
+    circle.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault()
+        source.click()
+        graph.querySelectorAll("[role=button]")[i].focus()
+      }
+    }
+  })
+  reset.hidden = !id && !selected.length
+  document.querySelector("#empty").hidden = pairs.some(pair => !pair.hidden)
+}
+
+reset.onclick = () => {
+  selected = []
+  if (claim) {
+    claim.value = ""
+    claim.onchange()
+  } else draw("")
+}
+draw("")
+
+function download(name, content, type) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([content], {type}))
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
+document.querySelector("#json").onclick = () => {
+  download("sourcetrace-report.json", document.querySelector("#result").textContent, "application/json")
+}
+
+const save = document.querySelector("#save")
+if (location.protocol === "file:") {
+  save.hidden = true
+  document.querySelector(".new")?.remove()
+  document.querySelector(".brand").removeAttribute("href")
+}
+save.onclick = () => {
+  const copy = document.documentElement.cloneNode(true)
+  for (const link of copy.querySelectorAll("[data-file]")) link.removeAttribute("href")
+  download("sourcetrace-report.html", "<!doctype html>" + copy.outerHTML, "text/html")
+}
+const result = JSON.parse(document.querySelector("#result").textContent)
+const families = result.pages.map(page => [page.number])
+for (const pair of result.pairs) {
+  if (!["Same reference", "Shared text"].includes(pair.kind)) continue
+  const first = families.find(group => group.includes(pair.a))
+  const second = families.find(group => group.includes(pair.b))
+  if (first === second) continue
+  first.push(...second)
+  families.splice(families.indexOf(second), 1)
+}
+
+const clusters = document.querySelector("#clusters")
+clusters.replaceChildren()
+for (const members of families) {
+  if (members.length < 2) continue
+  const chip = document.createElement("button")
+  chip.className = "family"
+  chip.textContent = "Sources " + members.sort((a, b) => a - b).join(" + ")
+  chip.onclick = () => {
+    if (claim) {
+      claim.value = ""
+      claim.onchange()
+    }
+    selected = members.map(String)
+    draw("")
+    document.querySelector(".overview").scrollIntoView({behavior: "smooth", block: "center"})
+  }
+  clusters.append(chip)
+}
+if (!clusters.children.length) document.querySelector("#families").hidden = true</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SourceTrace · Source review</title>
+  <link rel="icon" href="data:,">
+  <style>:root {
+  --ink: #162f2c;
+  --muted: #536660;
+  --green: #087062;
+  --line: #d7dfda;
+  --paper: #f8f9f5;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; font: 16px/1.55 "Segoe UI", sans-serif; background: var(--paper); color: var(--ink) }
+.wrap { width: min(940px, 91%); margin: auto }
+main { padding-bottom: 72px }
+header { background: white; border-bottom: 1px solid var(--line); padding: 20px 0 }
+.row, .brand, .source { display: flex; align-items: center; gap: 16px }
+.row { justify-content: space-between }
+.brand { font: bold 26px Georgia, serif; letter-spacing: -1px; gap: 8px; color: var(--ink) }
+.brand svg, em, a, .eyebrow, .import, .link { color: var(--green) }
+.status, small { font-size: 14px; color: var(--muted) }
+.status:before { content: ""; display: inline-block; border-radius: 50%; background: #149b71; width: 8px; height: 8px; margin-right: 9px }
+a { text-decoration: none; font-weight: 600 }
+a:hover, .import:hover, .link:hover { text-decoration: underline }
+.brand:hover { text-decoration: none }
+.hero { margin: 72px 0 38px }
+.eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 2px }
+h1, h2 { font: 56px/1.1 Georgia, serif; letter-spacing: -2px; margin: 12px 0 }
+h2 { font-size: 32px; letter-spacing: -1px; margin: 32px 0 20px }
+p { color: var(--muted); margin: 8px 0 }
+.hero p { max-width: 530px; font-size: 18px }
+.network { background: radial-gradient(#d7dfda 1px, transparent 1px) 0 0 / 14px 14px }
+.panel { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 4px 16px #25382c06 }
+label { font-weight: 600 }
+button, .import { cursor: pointer; font: 600 15px "Segoe UI", sans-serif; border: none }
+button { border-radius: 8px; background: var(--green); color: white; padding: 14px 22px }
+button span { margin-left: 14px }
+button:hover, .number[aria-pressed=true] { background: var(--ink) }
+button:disabled { opacity: .6; cursor: default }
+.link, .link:hover { background: transparent; padding: 8px 0 }
+.import { position: relative; border: 1px solid var(--line); padding: 7px 14px; border-radius: 7px }
+.import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100% }
+.import:focus-within { outline: 2px solid var(--green) }
+textarea { display: block; width: 100%; min-height: 210px; resize: vertical; font: inherit; color: inherit; padding: 18px; margin: 16px 0 23px; border-radius: 9px; background: #fbfcfa; border: 1px solid #c8d3cd }
+textarea:focus { outline: 2px solid var(--green); outline-offset: 2px }
+.note { margin-top: 18px; color: var(--muted); font-size: 15px }
+#message, .warning { color: #9f4516; margin-top: 12px }
+#choices, .sources { max-height: 460px; overflow-y: auto; margin: 20px 0 }
+#choices label, .source { display: flex; gap: 14px; padding: 14px 0; font-size: 15px; font-weight: 400; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; cursor: pointer }
+#choices input { accent-color: var(--green); width: 17px; flex-shrink: 0 }
+.summary { margin: 28px 0 18px }
+.summary h1 { font-size: clamp(34px, 5vw, 48px); margin: 8px 0 }
+.summary p { max-width: 760px }
+.review { padding: 16px 24px }
+.review button { padding: 9px 15px }
+.overview { display: grid; grid-template-columns: 35% 1fr; gap: 30px; align-items: center }
+#graph { width: 100%; background: var(--paper); border-radius: 12px }
+#graph circle, #graph text { cursor: pointer }
+.sources { min-width: 0; margin: 0 }
+.source { cursor: auto }
+.source:last-child { border: none }
+.source small { display: block; font-size: 13px }
+.number { border-radius: 50%; width: 32px; height: 32px; flex-shrink: 0; padding: 0 }
+article.panel { padding: 20px 24px; margin-bottom: 12px; overflow-wrap: anywhere }
+blockquote { margin: 14px 0 0; border-left: 3px solid var(--green); padding-left: 14px; font: italic 18px/1.5 Georgia, serif }
+summary { cursor: pointer; color: var(--green); margin-top: 16px }
+.review { margin-bottom: 22px; overflow-wrap: anywhere }
+select { color: var(--ink); background: white; border: 1px solid var(--line); padding: 10px; border-radius: 6px; font: inherit; max-width: 100% }
+#claim { width: 100%; margin: 14px 0 }
+#statement { font: 20px/1.5 Georgia, serif }
+#decisions label { font-size: 14px; margin: 10px 0 }
+.groups { margin-bottom: 18px }
+#groups div { margin: 12px 0; overflow-wrap: anywhere }
+#groups a { display: block; font-size: 14px; margin-left: 14px }
+.source:target { background: #e4f5ee }
+#graph circle:focus { stroke: var(--ink); stroke-width: 3 }
+.attachments { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px }
+#pdfnames, #local { overflow-wrap: anywhere }
+.language { display: block; margin-bottom: 20px; font-weight: 400; font-size: 14px }
+[data-file] { display: inline-block; margin-right: 12px }
+.family { color: #075e50; font-size: 14px; border-radius: 24px; padding: 7px 14px; background: #def2eb }
+.family:hover { background: #bde6d7 }
+#clusters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px }
+#progress { font-weight: 600; color: var(--green) }
+#decisions label { display: grid; grid-template-columns: minmax(0, 1fr) 175px 155px }
+#decisions select { min-width: 0 }
+@media (max-width: 750px) {
+  #decisions label { grid-template-columns: 1fr }
+  .network { display: none }
+  .hero { margin: 36px 0 24px }
+  h1 { font-size: 41px }
+  .overview { grid-template-columns: 1fr }
+  #graph { max-width: 260px; justify-self: center }
+  .panel { padding: 18px }
+  .row { flex-wrap: wrap; gap: 10px }
+  .brand { font-size: 22px }
+  button { padding: 12px 14px }
+  .note small { font-size: 12px }
+}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <a class="brand" href="./">
+        <svg width="38" height="34" viewBox="0 0 38 34" fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="14" cy="15" r="11"/><circle cx="24" cy="19" r="11"/>
+          <circle cx="19" cy="17" r="2" fill="currentColor"/>
+        </svg>
+        SourceTrace
+      </a>
+      
+<div class="row"><a href="./">Example report</a><a href="https://github.com/FawwazRaza/SourceTrace#quick-start">Get the local app</a></div>
+
+    </div>
+  </header>
+  <main class="wrap">
+<section class="summary">
+  <div class="eyebrow">Browser edition</div>
+  <h1>Compare <em>source text.</em></h1>
+  <p>Paste two articles or abstracts to find repeated passages. Everything stays in this tab. Use the local app to fetch URLs and compare PDFs.</p>
+</section>
+<form class="panel" id="compare">
+  <div class="texts">
+    <label>Source A<textarea dir="auto" required maxlength="200000" placeholder="Paste the first passage…"></textarea></label>
+    <label>Source B<textarea dir="auto" required maxlength="200000" placeholder="Paste the second passage…"></textarea></label>
+  </div>
+  <div class="row"><small>Up to 12,000 words per source</small><button>Compare passages →</button></div>
+</form>
+<section id="output" aria-live="polite" hidden>
+  <h2 id="outcome"></h2>
+  <p id="score"></p>
+  <blockquote dir="auto" id="passage"></blockquote>
+  <p>Common wording can reflect a shared abstract or quotation. Check the original publication before drawing conclusions about authorship.</p>
+</section>
+<style>
+  .texts { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
+  .texts textarea { min-height: 240px; font-weight: 400 }
+  blockquote { overflow-wrap: anywhere }
+  @media(max-width: 620px) { .texts { grid-template-columns: 1fr } }
+</style>
+<script>function sequences(text) {
+  const words = (text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) || []).slice(0, 12000)
+  const phrases = new Set()
+  for (let i = 0; i + 8 <= words.length; i++) phrases.add(words.slice(i, i + 8).join(" "))
+  return phrases
+}
+
+const form = document.querySelector("#compare")
+const output = document.querySelector("#output")
+form.oninput = () => { output.hidden = true }
+form.onsubmit = event => {
+  event.preventDefault()
+  const [a, b] = Array.from(form.querySelectorAll("textarea"), field => sequences(field.value))
+  const shared = Array.from(a).filter(phrase => b.has(phrase))
+  const size = Math.min(a.size, b.size)
+  const match = shared.length >= 18 && shared.length / size >= .15
+  const short = size < 18
+  document.querySelector("#outcome").textContent = short ? "More text needed" :
+    match ? "Shared text found" : "Below the match threshold"
+  document.querySelector("#score").textContent = short ?
+    "Each passage needs at least 18 distinct eight-word sequences. Try longer excerpts." :
+    shared.length + " of " + size + " distinct eight-word sequences from the shorter set match (" +
+    Math.round(100 * shared.length / size) + "%). The threshold is 18 shared sequences and 15% overlap."
+  const excerpt = document.querySelector("#passage")
+  excerpt.hidden = !shared.length || short
+  excerpt.textContent = shared[0] || ""
+  output.hidden = false
+  output.scrollIntoView({behavior: "smooth", block: "nearest"})
+}</script>
+</main>
+</body>
+</html>
