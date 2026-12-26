@@ -32,7 +32,7 @@
       <small id="pdfnames">Up to 3 local text PDFs · 10 MB and 100 pages each</small>
     </div>
     <div class="row">
-      <button class="link" id="example" type="button">Try real research links</button>
+      <button class="link" id="example" type="button">Try a real report</button>
       <button>Review links <span>→</span></button>
     </div>
   </form>
@@ -56,5 +56,6 @@
   </form>
   <small>Choose a page snapshot created with cli.py --fetch and --save. A JSON report contains results only.</small>
 </details>
+<script type="application/json" id="example-text">{{ example|tojson }}</script>
 <script>{% include "input.js" %}</script>
 {% endblock %}

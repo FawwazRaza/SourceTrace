@@ -29,12 +29,7 @@ document.querySelector("#file").onchange = async event => {
 }
 
 document.querySelector("#example").onclick = () => {
-  text.value = [
-    "https://arxiv.org/abs/1706.03762",
-    "https://research.google/pubs/attention-is-all-you-need/",
-    "https://huggingface.co/papers/1706.03762",
-    "https://aclanthology.org/2023.acl-long.334/"
-  ].join("\n")
+  text.value = JSON.parse(document.querySelector("#example-text").textContent)
   warn("")
 }
 
