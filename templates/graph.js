@@ -95,6 +95,10 @@ function download(name, content, type) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }
 
+document.querySelector("#json").onclick = () => {
+  download("sourcetrace-report.json", document.querySelector("#result").textContent, "application/json")
+}
+
 const save = document.querySelector("#save")
 if (location.protocol === "file:") {
   save.hidden = true
