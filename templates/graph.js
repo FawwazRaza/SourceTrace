@@ -102,5 +102,7 @@ if (location.protocol === "file:") {
   document.querySelector(".brand").removeAttribute("href")
 }
 save.onclick = () => {
-  download("sourcetrace-report.html", "<!doctype html>" + document.documentElement.outerHTML, "text/html")
+  const copy = document.documentElement.cloneNode(true)
+  for (const link of copy.querySelectorAll("[data-file]")) link.removeAttribute("href")
+  download("sourcetrace-report.html", "<!doctype html>" + copy.outerHTML, "text/html")
 }

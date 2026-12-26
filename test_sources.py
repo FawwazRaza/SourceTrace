@@ -40,6 +40,19 @@ class SourceTests(unittest.TestCase):
         links = extract_links("10.18653/v1/2023.acl-long.334.")
         self.assertEqual(links[0]["url"], "https://doi.org/10.18653/v1/2023.acl-long.334")
 
+    def test_arabic_marks(self):
+        title = "يولد جميع الناس أحرارا متساوين في الكرامة والحقوق"
+        marked = title.replace("يولد", "يُولَد")
+        self.assertTrue(passages(marked, True))
+        self.assertEqual(passages(marked, True), passages(title, True))
+
+    def test_urdu_marks(self):
+        title = "تمام انسان آزاد اور عزت اور حقوق کے اعتبار سے برابر پیدا ہوئے ہیں"
+        marked = title.replace("عزت", "عِزّت")
+        self.assertTrue(passages(marked, True))
+        self.assertEqual(passages(marked, True), passages(title, True))
+        self.assertNotEqual(passages(marked, True), passages(marked.replace("حقوق", "قانون"), True))
+
     def test_case_and_punctuation(self):
         title = "RobuT: A Systematic Study of Table QA Robustness Against Human-Annotated Adversarial Perturbations"
         self.assertTrue(passages(title))

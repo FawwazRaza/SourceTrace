@@ -2,7 +2,7 @@ const claim = document.querySelector("#claim")
 let selected = []
 if (claim) {
   const claims = JSON.parse(document.querySelector("#claims").textContent)
-  const urls = Array.from(document.querySelectorAll(".source a"), link => link.getAttribute("href"))
+  const urls = Array.from(document.querySelectorAll(".source a"), link => link.getAttribute("href") || link.textContent)
   const labels = ["Unclear", "Original publication", "Republication", "Commentary"]
   const feedback = document.querySelector("#feedback")
   const decisions = document.querySelector("#decisions")

@@ -67,6 +67,10 @@ select { color: var(--ink); background: white; border: 1px solid var(--line); pa
 #groups a { display: block; font-size: 14px; margin-left: 14px }
 .source:target { background: #e4f5ee }
 #graph circle:focus { stroke: var(--ink); stroke-width: 3 }
+.attachments { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px }
+#pdfnames, #local { overflow-wrap: anywhere }
+.language { display: block; margin-bottom: 20px; font-weight: 400; font-size: 14px }
+[data-file] { display: inline-block; margin-right: 12px }
 @media (max-width: 750px) {
   .network { display: none }
   .hero { margin: 36px 0 24px }
