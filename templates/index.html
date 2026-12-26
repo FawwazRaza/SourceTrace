@@ -48,5 +48,13 @@
   <p id="message" role="alert" hidden></p>
 </section>
 <div class="row note"><small>Markdown or plain text · 2–20 sources per review</small><small>Reports stay on this device</small></div>
+<details>
+  <summary>Replay a saved comparison offline</summary>
+  <form class="row panel" method="post" action="/replay" enctype="multipart/form-data">
+    <label>CLI snapshot <input type="file" required name="snapshot" accept=".json"></label>
+    <button>Compare offline</button>
+  </form>
+  <small>Choose a page snapshot created with cli.py --fetch and --save. A JSON report contains results only.</small>
+</details>
 <script>{% include "input.js" %}</script>
 {% endblock %}

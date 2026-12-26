@@ -1,4 +1,5 @@
 from documents import read_pdf
+from snapshots import load_snapshot
 from flask import Flask, abort, render_template, request
 
 from analysis import analyze
@@ -54,7 +55,18 @@ def report():
         document["file"] = index
     normalize = "normalize" in request.form
     claims = selected_claims(request.form.get("text", ""), urls)
-    return render_template("report.html", claims=claims, normalize=normalize, **analyze(urls, documents, normalize))
+    result = analyze(urls, documents, normalize)
+    return render_template("report.html", claims=claims, normalize=normalize, result=result, **result)
+
+
+@app.post("/replay")
+def replay():
+    try:
+        snapshot = load_snapshot(request.files["snapshot"].read())
+        result = snapshot.compare()
+    except (ValueError, RecursionError):
+        return "Invalid SourceTrace snapshot. Select a JSON file saved with --save.", 400
+    return render_template("report.html", claims=[], normalize=snapshot.normalize, result=result, **result)
 
 
 if __name__ == "__main__":
