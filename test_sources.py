@@ -75,6 +75,7 @@ class SourceTests(unittest.TestCase):
             "https://aclanthology.org/2023.acl-long.334/",
         ])
         self.assertEqual(result["unread"], 0)
+        self.assertIn("published", result["pages"][2]["dates"])
         self.assertEqual(len(result["pairs"]), 1)
         match = result["pairs"][0]
         self.assertEqual((match["a"], match["b"]), (1, 2))
