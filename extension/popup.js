@@ -52,6 +52,9 @@ function update() {
 async function loadLinks() {
   try {
     const [tab] = await chrome.tabs.query({active: true, currentWindow: true})
+    document.querySelector("#map").onclick = () => {
+      chrome.tabs.create({url: chrome.runtime.getURL("map.html?tab=" + tab.id)})
+    }
     const [page] = await chrome.scripting.executeScript({target: {tabId: tab.id}, func: findLinks})
     if (!page.result) throw Error()
     for (const url of page.result) {
