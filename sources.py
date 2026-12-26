@@ -149,7 +149,7 @@ def parse_page(url, data):
             links.add(clean_url(urljoin(url, a["href"])))
         except ValueError:
             continue
-    paragraphs = body.select("p, blockquote.abstract")
+    paragraphs = body.select("blockquote.abstract") or body.select("p")
     text = " ".join(p.get_text(" ", strip=True) for p in paragraphs)
     if len(text.split()) < 35:
         text = body.get_text(" ", strip=True)

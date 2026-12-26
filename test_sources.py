@@ -4,6 +4,7 @@ import unittest
 from analysis import analyze, passages
 from app import app
 from sources import clean_url, extract_links, paper_id, public_address
+from benchmark import cases
 
 PAPER = "https://arxiv.org/abs/1706.03762"
 PDF = "https://arxiv.org/pdf/1706.03762v7.pdf"
@@ -11,6 +12,13 @@ DOI = "https://doi.org/10.48550/arXiv.1706.03762"
 
 
 class SourceTests(unittest.TestCase):
+    def test_reserved_sources_are_separate(self):
+        rows = list(cases())
+        dev = {url for row in rows[:20] for url in row[-2:]}
+        reserved = {url for row in rows[20:] for url in row[-2:]}
+        self.assertEqual(len(rows), 30)
+        self.assertTrue(dev.isdisjoint(reserved))
+
     def test_reference_formats(self):
         self.assertEqual(paper_id(PAPER), "arXiv:1706.03762")
         self.assertEqual(paper_id(PAPER), paper_id(PDF))
