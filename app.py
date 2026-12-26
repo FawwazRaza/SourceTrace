@@ -1,10 +1,11 @@
 from flask import Flask, abort, render_template, request
 
 from analysis import analyze
-from sources import clean_url, extract_links
+from sources import clean_url
+from claims import extract_links, selected_claims
 
 app = Flask(__name__)
-app.config.update(MAX_CONTENT_LENGTH=1_000_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
+app.config.update(MAX_CONTENT_LENGTH=1_000_000, MAX_FORM_MEMORY_SIZE=900_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
 LIMIT = 20
 
 
@@ -46,7 +47,8 @@ def report():
         abort(400)
     if not 2 <= len(urls) <= LIMIT:
         abort(400)
-    return render_template("report.html", **analyze(urls))
+    claims = selected_claims(request.form.get("text", ""), urls)
+    return render_template("report.html", claims=claims, **analyze(urls))
 
 
 if __name__ == "__main__":

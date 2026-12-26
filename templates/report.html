@@ -11,6 +11,7 @@
   <h1>Source map</h1>
   <p>{{ pages|length }} sources · {{ pairs|length }} connected pairs · {{ unread }} unavailable for text comparison</p>
 </section>
+{% include "claims.html" %}
 <section class="panel overview">
   <svg id="graph" viewBox="-155 -155 310 310" aria-label="Source connections"></svg>
   <div class="sources">
@@ -44,5 +45,6 @@
   <summary>How the comparison works</summary>
   <p>SourceTrace compares public links, canonical URLs, DOI and arXiv identifiers. For arXiv papers it reads the abstract page. It checks the first 12,000 words of readable text for matching eight-word sequences, ignoring case and punctuation. A text match needs at least 18 distinct shared sequences covering at least 15% of the smaller set.</p>
 </details>
-<script>{% include "graph.js" %}</script>
+<script>{% include "claims.js" %}
+{% include "graph.js" %}</script>
 {% endblock %}

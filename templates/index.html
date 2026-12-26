@@ -33,6 +33,7 @@
     </div>
   </form>
   <form action="/report" method="post" id="selection" hidden>
+    <input type="hidden" name="text" id="original">
     <div class="row"><strong id="count"></strong><button class="link" type="button" id="back">Edit input</button></div>
     <p>Only selected public URLs and their redirects will be requested. Exclude private or signed links.</p>
     <div id="choices"></div>

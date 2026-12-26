@@ -5,7 +5,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import urllib3
 from bs4 import BeautifulSoup
-from markdown_it import MarkdownIt
+
 
 MAX_BYTES = 3_000_000
 TRACKING = {"fbclid", "gclid", "mc_cid", "mc_eid", "msclkid"}
@@ -48,38 +48,6 @@ def paper_id(url):
                 return "arXiv:" + value[15:]
             return "DOI:" + value
     return ""
-
-
-def extract_links(text):
-    links = {}
-
-    def add(url):
-        try:
-            key = clean_url(url)
-        except ValueError:
-            return
-        links.setdefault(key, {"url": key, "count": 0})
-        links[key]["count"] += 1
-
-    for block in MarkdownIt().parse(text):
-        if block.type != "inline":
-            continue
-        in_link = False
-        for token in block.children:
-            if token.type == "link_open":
-                add(token.attrGet("href"))
-                in_link = True
-            elif token.type == "link_close":
-                in_link = False
-            elif token.type == "text" and not in_link:
-                for match in URL.findall(token.content):
-                    url = match.rstrip(".,;!?]}")
-                    while url.endswith(")") and url.count(")") > url.count("("):
-                        url = url[:-1]
-                    add(url)
-                for match in DOI.findall(URL.sub("", token.content)):
-                    add("https://doi.org/" + match.rstrip(".,;"))
-    return list(links.values())
 
 
 def public_address(host):

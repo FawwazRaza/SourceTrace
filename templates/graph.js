@@ -20,7 +20,7 @@ function draw(id) {
   shape("circle", {cx: 0, cy: 0, r: 121, fill: "none", stroke: "#cddbd5", "stroke-dasharray": "3 4"})
   for (const pair of pairs) {
     const {a, b} = pair.dataset
-    pair.hidden = Boolean(id && a !== id && b !== id)
+    pair.hidden = id ? a !== id && b !== id : Boolean(selected.length && !selected.includes(a) && !selected.includes(b))
     const from = points[a - 1]
     const to = points[b - 1]
     shape("line", {x1: from.x, y1: from.y, x2: to.x, y2: to.y,
@@ -29,7 +29,7 @@ function draw(id) {
   sources.forEach((source, i) => {
     const number = source.dataset.id
     const {x, y} = points[i]
-    const active = number === id
+    const active = id ? number === id : selected.includes(number)
     source.setAttribute("aria-pressed", active)
     source.onclick = () => draw(active ? "" : number)
     const circle = shape("circle", {cx: x, cy: y, r: 15, fill: active ? "#183732" : "#087666"})
@@ -44,6 +44,14 @@ function draw(id) {
 reset.onclick = () => draw("")
 draw("")
 
+function download(name, content, type) {
+  const link = document.createElement("a")
+  link.href = URL.createObjectURL(new Blob([content], {type}))
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}
+
 const save = document.querySelector("#save")
 if (location.protocol === "file:") {
   save.hidden = true
@@ -51,10 +59,5 @@ if (location.protocol === "file:") {
   document.querySelector(".brand").removeAttribute("href")
 }
 save.onclick = () => {
-  const file = new Blob(["<!doctype html>", document.documentElement.outerHTML], {type: "text/html"})
-  const link = document.createElement("a")
-  link.href = URL.createObjectURL(file)
-  link.download = "sourcetrace-report.html"
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  download("sourcetrace-report.html", "<!doctype html>" + document.documentElement.outerHTML, "text/html")
 }

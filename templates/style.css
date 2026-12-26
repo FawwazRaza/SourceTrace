@@ -57,6 +57,11 @@ textarea:focus { outline: 2px solid var(--green); outline-offset: 2px }
 article.panel { padding: 20px 24px; margin-bottom: 12px; overflow-wrap: anywhere }
 blockquote { margin: 14px 0 0; border-left: 3px solid var(--green); padding-left: 14px; font: italic 18px/1.5 Georgia, serif }
 summary { cursor: pointer; color: var(--green); margin-top: 16px }
+.review { margin-bottom: 22px; overflow-wrap: anywhere }
+select { color: var(--ink); background: white; border: 1px solid var(--line); padding: 10px; border-radius: 6px; font: inherit; max-width: 100% }
+#claim { width: 100%; margin: 14px 0 }
+#statement { font: 20px/1.5 Georgia, serif }
+#decisions label { font-size: 14px; margin: 10px 0 }
 @media (max-width: 750px) {
   .network { display: none }
   .hero { margin: 36px 0 24px }

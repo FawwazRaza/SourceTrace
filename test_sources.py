@@ -3,8 +3,9 @@ import unittest
 
 from analysis import analyze, passages
 from app import app
-from sources import clean_url, extract_links, paper_id, public_address
+from sources import clean_url, paper_id, public_address
 from benchmark import cases
+from claims import extract_links, selected_claims
 
 PAPER = "https://arxiv.org/abs/1706.03762"
 PDF = "https://arxiv.org/pdf/1706.03762v7.pdf"
@@ -12,6 +13,13 @@ DOI = "https://doi.org/10.48550/arXiv.1706.03762"
 
 
 class SourceTests(unittest.TestCase):
+    def test_claim_sections(self):
+        text = f"# Models\nSee [the paper]({PAPER}). More context.\n# References\n{PAPER}"
+        claims = selected_claims(text, [PAPER])
+        self.assertEqual([c["section"] for c in claims], ["Models", "References"])
+        self.assertEqual(claims[0]["text"], "See the paper.")
+        self.assertEqual(claims[1]["sources"], [1])
+
     def test_reserved_sources_are_separate(self):
         rows = list(cases())
         dev = {url for row in rows[:20] for url in row[-2:]}
