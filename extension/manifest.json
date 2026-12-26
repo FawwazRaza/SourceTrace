@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SourceTrace",
-  "version": "1.1.0",
-  "description": "Review web citations in your local SourceTrace workspace.",
+  "version": "1.2.0",
+  "description": "Map citations in a selected report or compare links in the local SourceTrace app.",
   "permissions": ["activeTab", "scripting"],
   "action": {
     "default_title": "Review this page's sources",

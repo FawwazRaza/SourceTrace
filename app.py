@@ -6,7 +6,8 @@ from flask import Flask, abort, render_template, request
 
 from analysis import analyze
 from sources import clean_url
-from claims import extract_links, selected_claims
+from report_files import read_report
+from report_map import graph_html, linked_claims, report_graph
 
 app = Flask(__name__)
 app.config.update(MAX_CONTENT_LENGTH=32_000_000, MAX_FORM_MEMORY_SIZE=900_000, TRUSTED_HOSTS=["127.0.0.1", "localhost"])
@@ -32,15 +33,40 @@ def index():
     return render_template("index.html", example=Path(app.root_path, "examples/transformer.md").read_text(encoding="utf8"))
 
 
+@app.post("/import")
+def import_report():
+    file = request.files.get("report")
+    if not file:
+        return {"error": "Select a report."}, 400
+    try:
+        return read_report(file.filename, file.read(10_000_001))
+    except ValueError as error:
+        return {"error": str(error)}, 400
+
+
+@app.post("/map")
+def map_report():
+    try:
+        graph = report_graph(request.form.get("text", ""))
+    except ValueError as error:
+        return {"error": str(error)}, 400
+    if not graph["sources"]:
+        return {"error": "No links found. Include the reference list with URLs or DOIs."}, 400
+    return graph_html(graph)
+
+
 @app.post("/review")
 def review():
     text = request.form.get("text", "")
     if len(text) > 200000:
         return {"error": "Please use a report under 200,000 characters."}, 400
-    links = extract_links(text)
+    try:
+        links = report_graph(text)["sources"]
+    except ValueError as error:
+        return {"error": str(error)}, 400
     if not links and request.form.get("local") != "yes":
         return {"error": "No web links found. Include an http or https URL, or a DOI."}, 400
-    return {"links": links, "limit": LIMIT}
+    return {"links": [{"url": item["url"], "count": item["count"]} for item in links], "limit": LIMIT}
 
 
 @app.post("/report")
@@ -56,7 +82,10 @@ def report():
     for index, document in enumerate(documents):
         document["file"] = index
     normalize = "normalize" in request.form
-    claims = selected_claims(request.form.get("text", ""), urls)
+    try:
+        claims = linked_claims(report_graph(request.form.get("text", "")), urls)
+    except ValueError:
+        abort(400)
     result = analyze(urls, documents, normalize)
     return render_template("report.html", claims=claims, normalize=normalize, result=result, **result)
 

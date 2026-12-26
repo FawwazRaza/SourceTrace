@@ -6,6 +6,8 @@ from flask import render_template
 from app import app
 from claims import extract_links, selected_claims
 from snapshots import capture
+from report_map import graph_html, report_graph
+from packages import build_packages
 
 
 def build(folder):
@@ -22,6 +24,8 @@ def build(folder):
         compare = render_template("compare.html", hosted=True)
     (folder / "index.html").write_text(example, encoding="utf8")
     (folder / "compare.html").write_text(compare, encoding="utf8")
+    (folder / "map.html").write_text(graph_html(report_graph(text)), encoding="utf8")
+    build_packages(folder)
     (folder / ".nojekyll").touch()
 
 

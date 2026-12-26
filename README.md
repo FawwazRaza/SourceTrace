@@ -6,6 +6,16 @@
 
 [![Source map showing a group of three Transformer records and a pair of BERT records](examples/source-map.png)](https://fawwazraza.github.io/SourceTrace/)
 
+## Map your own research report
+
+[Open the citation map](https://fawwazraza.github.io/SourceTrace/map.html) | [Download the agent skill](https://fawwazraza.github.io/SourceTrace/sourcetrace-skill.zip) | [Download the browser extension](https://fawwazraza.github.io/SourceTrace/sourcetrace-extension.zip)
+
+Open **Paste a report or import a graph** to replace the example. Use Markdown with links or numbered citations with their reference list. Choose a source to find all the passages citing it. Save JSON to reopen the full graph or Mermaid for a diagram.
+
+To map a Word or PDF report, use **Import report** in the local app, then **Map citations offline**. This maps up to 500 sources without requesting any of them. **Review links** lets you select up to 20 for a deeper comparison. **Attach PDF sources** compares supporting papers against each other.
+
+The [integration guide](INTEGRATIONS.md) covers browser answers from ChatGPT, Claude, Gemini and Grok, portable skills, IDE configuration, MCP and the report CLI.
+
 ## Try the example
 
 The [sample report](examples/transformer.md) cites five pages across three sentences. One page appears twice, so there are six citation decisions to make.
@@ -14,7 +24,7 @@ The [sample report](examples/transformer.md) cites five pages across three sente
 2. Select **Language understanding** under **Review by claim**. Read the [BERT preprint](https://arxiv.org/abs/1810.04805) and [conference publication](https://aclanthology.org/N19-1423/). Decide whether each supports the sentence about bidirectional context. You can mark a paper as an original publication even when it only partly supports a particular claim.
 3. Choose **Save notes** to keep your decisions. Choose **Save HTML** for a standalone copy of the map. Reopen the HTML offline and use **Load notes** to restore the review.
 
-The public demo uses a saved comparison. The [text tool](https://fawwazraza.github.io/SourceTrace/compare.html) runs on two passages in the current tab. To fetch a new set of links, attach PDFs or use the extension, run the local app. No account, model or API key is required.
+The public demo uses a saved comparison. The [text tool](https://fawwazraza.github.io/SourceTrace/compare.html) runs on two passages in the current tab. Run the local app to fetch links or process PDFs and DOCX files. No account, model or API key is required.
 
 ## Quick start
 
@@ -48,12 +58,12 @@ For your own review, paste Markdown, URLs or DOIs, or import a text file. Put a 
 
 ## Edge and Chrome extension
 
-1. Start the local app. Open `edge://extensions` or `chrome://extensions`.
+1. Open `edge://extensions` or `chrome://extensions`.
 2. Enable **Developer mode**, select **Load unpacked** and choose the [extension](extension) folder inside the clone. Keep that folder in place.
 3. On a regular web page, highlight a passage containing citations or leave the selection empty to scan the page. Open SourceTrace from the extensions menu.
-4. Pick 2–20 links and click **Open SourceTrace**. Confirm the addresses in the local app before tracing them.
+4. Click **Map report in browser** to draw the graph without running a server. For content comparison, start the local app. Pick 2–20 links and click **Open SourceTrace**. Confirm the addresses in the local app before tracing them.
 
-The extension uses [activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) and scripting when you invoke it. It passes selected URLs to the local app. To keep the surrounding sentences, paste the original Markdown report instead. After updating the clone, reload the extension in the extensions manager.
+The extension uses [activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab) and scripting when you invoke it. It passes selected URLs to the local app. The mapping option preserves visible text and hyperlinks. Expand collapsed citations before selecting. After updating the clone, reload the extension in the extensions manager.
 
 ## Reading a match
 
@@ -90,7 +100,7 @@ python cli.py --replay paper.snapshot.json
 
 Both commands print a JSON report. Use a new filename for each capture. The first command contacts the sites and the second works offline.
 
-For an MCP client, configure a stdio server with the absolute path to the virtual environment’s Python as the command and the absolute path to `mcp_server.py` as its argument. The default tool `compare_snapshot` accepts the snapshot object under `snapshot`. Add `--allow-web` to the startup arguments to expose `compare_urls`, which accepts a list of public URLs under `urls`.
+For an MCP client, configure a stdio server with the absolute path to the virtual environment’s Python as the command and the absolute path to `mcp_server.py` as its argument. The offline tool `map_report` accepts report text and returns a citation graph. The tool `compare_snapshot` accepts the snapshot object under `snapshot`. Add `--allow-web` to the startup arguments to expose `compare_urls`, which accepts a list of public URLs under `urls`.
 
 ## Development
 

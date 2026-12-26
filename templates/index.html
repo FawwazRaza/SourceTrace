@@ -24,15 +24,17 @@
   <form id="entry">
     <div class="row">
       <label for="text">Report or links</label>
-      <label class="import">Import file <input type="file" id="file" accept=".md,.txt,.markdown"></label>
+      <label class="import">Import report <input type="file" id="file" accept=".md,.txt,.markdown,.docx,.pdf"></label>
     </div>
     <textarea id="text" name="text" maxlength="200000" placeholder="Paste a Markdown report, a list of URLs, or paper DOIs…"></textarea>
+    <small id="filename">Report input · DOCX, PDF, Markdown or TXT · 10 MB · 200,000 characters</small>
     <div class="attachments">
       <label class="import">Attach PDF sources<input type="file" name="pdf" form="selection" id="pdf" accept=".pdf" multiple></label>
       <small id="pdfnames">Up to 3 local text PDFs · 10 MB and 100 pages each</small>
     </div>
     <div class="row">
       <button class="link" id="example" type="button">Try a real report</button>
+      <button type="button" id="map">Map citations offline</button>
       <button>Review links <span>→</span></button>
     </div>
   </form>
@@ -47,7 +49,7 @@
   </form>
   <p id="message" role="alert" hidden></p>
 </section>
-<div class="row note"><small>Markdown or plain text · 2–20 sources per review</small><small>Reports stay on this device</small></div>
+<div class="row note"><small>Map up to 500 sources · Compare 2–20 at a time</small><small>Reports stay on this device</small></div>
 <details>
   <summary>Replay a saved comparison offline</summary>
   <form class="row panel" method="post" action="/replay" enctype="multipart/form-data">
