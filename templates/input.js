@@ -9,6 +9,11 @@ pdf.onchange = () => {
   document.querySelector("#pdfnames").textContent = Array.from(pdf.files, file => file.name).join(", ") || "No PDFs selected"
 }
 let limit = 20
+if (location.hash.startsWith("#links=")) {
+  const links = new URLSearchParams(location.hash.slice(1)).get("links")
+  history.replaceState(null, "", location.pathname)
+  text.value = links.slice(0, 50000)
+}
 
 function warn(value) {
   message.hidden = !value
